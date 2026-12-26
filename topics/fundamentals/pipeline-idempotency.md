@@ -1,0 +1,43 @@
+# What makes a data pipeline idempotent, and why does it matter?
+
+## Interview-ready answer
+
+A pipeline is **idempotent** when repeating the same operation with the same input leaves the same final result as running it once. This matters because jobs can fail halfway through or be retried after a timeout.
+
+For example, if a daily file contains 100 orders, a safe rerun should still leave 100 orders—not 200. One approach is to replace the complete day's data; another is to update records using stable keys. The trade-off is additional design work: keys, replacement boundaries, and side effects all need clear rules.
+
+## Detailed explanation
+
+A timeout does not always mean nothing happened. A job might successfully write data and then lose the confirmation. If an operator retries an append-only job, the same records can be inserted twice.
+
+### Example: a daily load
+
+1. A file has orders 1 through 100. The first attempt writes them, but the process crashes before marking the load complete.
+2. A naive retry appends the same 100 rows again. A report now counts 200 orders.
+3. A safer design validates that the retry contains the **complete** day's data and atomically replaces that day's partition, where the platform supports it. The final table contains the same 100 orders after either one run or two.
+4. Alternatively, merge deduplicated rows by a stable order key with deterministic version rules. See [merge keys and safe reruns](../snowflake/merge-keys-safe-reruns.md).
+
+Replacing a partition with a partial file can lose data; merging without unique keys or handling deletes can still produce wrong results. Consider external side effects too: sending the same notification twice is not fixed merely because the table is correct. Idempotency makes retries safer, but it does not replace completeness and quality checks.
+
+### Compare the outcomes
+
+A **retry** is another attempt at the same unit of work. **Append** adds rows to existing data; a **key** identifies a logical record, such as an order ID; a **partition** is a defined slice of a dataset, such as one order date. **Atomic replacement** means readers see the old slice or the complete new slice, not a partially written mixture, when the storage system supports that guarantee.
+
+| Attempt | Append all 100 rows again | Replace the complete day's slice |
+|---|---:|---:|
+| First successful write | 100 rows | 100 rows |
+| Same input retried | 200 rows | 100 rows |
+
+The second approach is safe only if the input is complete for exactly that slice, replacement is atomic, and concurrent writers cannot overwrite one another unexpectedly. Stage and validate the replacement before committing it; arrange locking or other concurrency control according to the platform. An empty but valid day must be distinguishable from a missing file.
+
+### Keyed updates and side effects
+
+A **merge** matches incoming rows to existing rows by key, then updates or inserts as appropriate. For example, order 101 with total $20 can be inserted on the first run and set to $20 again on retry. But if two incoming rows share key 101, decide which version wins using a deterministic rule, such as a source version plus a documented tie-breaker. Updates and deletes need explicit handling; a merge is not automatically safe merely because it uses a key. A newer correction is a changed input, not the same-input retry, and should be processed according to the version rules.
+
+The same protection must cover the entire observable operation. If writing the table succeeds but sending an email is repeated after a crash, the overall workflow still has duplicate side effects. Stable operation identifiers and a destination that honors them can help; where an external service cannot join the database transaction, reconcile uncertain outcomes rather than assume a timeout means failure. For event consumers, record the processed identifier and database changes atomically, and enforce uniqueness so concurrent retries cannot both apply the change.
+
+Idempotency makes failures and backfills easier to recover from; it does not prove the data is complete or correct. Test first run, identical rerun, partial failure, concurrent runs, changed input, and deletion behavior.
+
+## Further reading
+
+- [Microsoft Learn: Idempotent consumer pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer) — duplicate processing, stable keys, and safe side effects.
