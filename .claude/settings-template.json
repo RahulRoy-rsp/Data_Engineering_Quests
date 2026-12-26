@@ -1,0 +1,11 @@
+{
+    "env": {
+        "ANTHROPIC_AUTH_TOKEN": "token",
+        "ANTHROPIC_BASE_URL": "gateway-url",
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "model-1",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": "model-2",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": "model-3",
+        "API_TIMEOUT_MS": "3000000",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000"
+    }
+}
