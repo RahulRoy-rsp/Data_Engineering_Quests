@@ -16,6 +16,8 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 - [Collections, iterators, and generators](../topics/python/collections-iterators-generators.md)
 - [Exceptions, context managers, and logging](../topics/python/exceptions-context-managers-logging.md)
 - [Bash arguments, streams, and exit status](../topics/automation/bash-arguments-exit-status.md)
+- [Spatial geometry types and formats](../topics/spatial/geometry-types-formats.md)
+- [Coordinate reference systems and axis order](../topics/spatial/crs-srid-projection.md)
 
 **Planned:** Data formats; command-line and version-control basics; additional SQL and Python fundamentals.
 
@@ -32,6 +34,8 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 - [PostgreSQL transactions, isolation, and upserts](../topics/sql/postgres-transactions-upserts.md)
 - [PostgreSQL indexes and query plans](../topics/sql/postgres-indexes-query-plans.md)
 - [Timestamp-based retention deletes](../topics/sql/postgres-retention-delete.md)
+- [PostGIS geometry, indexes, and spatial joins](../topics/spatial/postgis-geometry-index-joins.md)
+- [Asset geometry counts and latest versions](../topics/spatial/asset-counts-latest-sql.md)
 
 **Planned:** Transactions; indexes; additional relational concepts.
 
@@ -49,6 +53,8 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 - [ETL versus ELT](../topics/fundamentals/etl-vs-elt.md)
 - [Batch versus streaming](../topics/fundamentals/batch-vs-streaming.md)
 - [Pipeline idempotency](../topics/fundamentals/pipeline-idempotency.md)
+- [Glue, Spark, and Sedona spatial processing](../topics/spatial/glue-spark-sedona-spatial-processing.md)
+- [PySpark geometry-dependent transformations and tests](../topics/spatial/pyspark-geometry-transform-tests.md)
 - [Snowflake MERGE inserts and updates](../topics/snowflake/merge-inserts-updates.md)
 - [Snowflake MERGE with multiple source matches](../topics/snowflake/merge-multiple-source-matches.md)
 - [Merge keys and safe incremental reruns](../topics/snowflake/merge-keys-safe-reruns.md)
@@ -94,6 +100,8 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 
 - [Monitoring and investigating pipeline loads](../topics/fundamentals/monitor-investigate-load.md)
 - [Data-quality checks](../topics/data-reliability/data-quality-checks.md)
+- [Spatial validity and boundary semantics](../topics/spatial/validity-boundaries-quality.md)
+- [Spatial ETL, schema, and quarantine](../topics/spatial/spatial-etl-schema-quarantine.md)
 - [Source-to-target reconciliation](../topics/data-reliability/source-target-reconciliation.md)
 - [Schema versus data comparison](../topics/data-reliability/schema-vs-data-comparison.md)
 - [Managing secrets](../topics/automation/secrets-management.md)

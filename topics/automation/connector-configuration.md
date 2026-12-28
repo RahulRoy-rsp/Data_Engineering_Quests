@@ -41,6 +41,48 @@ print(missing)  # ['source_type']
 
 This snippet checks only presence; production validation must also check types, values, duplicates, and dependencies. Even a valid configuration may fail later due to permissions, a service outage, or a conflicting remote name. A dry run may not discover those problems, and validating the batch does not make subsequent remote calls atomic: some creations can succeed before another fails. Use reconciliation and [safe retries](logging-errors-retries.md); see also [secrets management](secrets-management.md).
 
+### A small reusable validator and tests
+
+For a single connector, this self-contained example validates a dictionary and tests missing and invalid values without embedding a credential:
+
+```python
+import unittest
+
+def validate_config(config):
+    if not isinstance(config, dict):
+        raise ValueError("configuration must be a dictionary")
+    name = config.get("name")
+    source_type = config.get("source_type")
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("name must be a non-empty string")
+    if source_type not in ("file", "database"):
+        raise ValueError("source_type must be file or database")
+    ref = config.get("secret_ref")
+    if source_type == "database" and (not isinstance(ref, str) or not ref.strip()):
+        raise ValueError("database requires secret_ref")
+    return {**config, "name": name.strip()}
+
+class ConfigTests(unittest.TestCase):
+    def test_valid(self):
+        self.assertEqual(validate_config({"name": " orders ", "source_type": "file"})["name"], "orders")
+
+    def test_missing(self):
+        with self.assertRaises(ValueError):
+            validate_config({"name": "orders"})
+
+    def test_invalid(self):
+        for value in (None, "", 3):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate_config({"name": value, "source_type": "file"})
+        with self.assertRaises(ValueError):
+            validate_config({"name": "orders", "source_type": "database"})
+
+if __name__ == "__main__":
+    unittest.main()
+```
+
+The valid input returns a trimmed name; missing type, invalid name, and missing database secret reference raise `ValueError`. `secret_ref` is an identifier, not a password. Production validation should also check allowed fields and reference syntax, avoid printing sensitive configuration, and obtain actual credentials at runtime from a properly authorized secret store. Unit tests do not prove a remote store or database is reachable.
+
 ## Further reading
 
 - [Python: json module](https://docs.python.org/3/library/json.html) — reading JSON and parser behavior; application-specific validation remains necessary.
