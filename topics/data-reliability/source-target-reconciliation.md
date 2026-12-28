@@ -17,7 +17,36 @@ A **source** supplies data; a **target** contains the resulting copy or transfor
 | Source | 1: $10, 2: $20, 3: $30 | 3 | $60 |
 | Target | 1: $10, 2: $20, 4: $30 | 3 | $60 |
 
-Both checks pass, yet key 3 is missing and key 4 is unexpected. Even matching key sets and totals can conceal offsetting field errors, such as one order overstated by $5 and another understated by $5.
+Both checks pass, yet key 3 is missing and key 4 is unexpected. Even matching key sets and totals can conceal offsetting field errors, such as one order overstated by $5 and another understated by $5. For example, source amounts `(1: 10, 2: 20)` and target amounts `(1: 15, 2: 15)` both have two rows and total 30; comparing each matched key's amount reveals both errors.
+
+In PostgreSQL, after independently checking that `order_id` is unique and non-null on both sides, find unequal amounts with a null-safe comparison:
+
+```sql
+SELECT s.order_id, s.amount AS source_amount, t.amount AS target_amount
+FROM source_orders AS s
+JOIN target_orders AS t ON s.order_id = t.order_id
+WHERE s.amount IS DISTINCT FROM t.amount;
+```
+
+This returns both IDs in that example. It compares matching keys only; use separate anti-joins to find missing and unexpected keys. Apply agreed conversions and rounding before comparing if source and target types or business rules differ.
+
+### Set, multiset, and join comparisons
+
+In PostgreSQL, `EXCEPT` compares whole selected rows but removes duplicate results. `EXCEPT ALL` preserves multiplicity by subtracting occurrences. For source amounts `(10, 10, NULL)` and target amounts `(10, NULL)`, ordinary `EXCEPT` returns no rows, while `EXCEPT ALL` returns one `10`. PostgreSQL's set operations treat nulls as matching for duplicate elimination, unlike `NULL = NULL` in an ordinary join. Compare in **both** directions to detect excess rows on either side:
+
+```sql
+(SELECT amount FROM source_orders EXCEPT ALL SELECT amount FROM target_orders)
+UNION ALL
+(SELECT amount FROM target_orders EXCEPT ALL SELECT amount FROM source_orders);
+```
+
+This example reports the unmatched value, not which side it came from; run the two differences separately or label each side if provenance matters. Columns must have compatible types and the same meaning. `GROUP BY` with counts is another way to find multiplicity differences; its null values form a group. An equality join does not match null keys, and duplicate keys can multiply matching pairs. Validate uniqueness first or explicitly compare grouped counts. Use `IS NOT DISTINCT FROM` for null-safe matched-field comparisons where that is the agreed policy, not as a substitute for a reliable identity.
+
+### Scaling the comparison
+
+For millions of rows, align a consistent source and target boundary, then compare bounded partitions such as date ranges. First compare counts, key ranges, null counts, and aggregates per partition; investigate mismatching partitions with key-level or full-row comparisons. Full comparison is strongest for the chosen semantics but requires substantial scanning, network transfer, and sorting or hashing. Indexes on stable join and partition keys can help selective lookups, but a sequential scan may be cheaper for a whole-table comparison. Use query plans and measure on representative data; an index is not proof of correctness. Hashes over consistently serialized rows can narrow a search but can collide and require consistent types, ordering, encoding, and null markers; sampling is cheaper but cannot prove equality. Escalate beyond aggregates even when they match if the assurance requirement demands it.
+
+Normalize timestamps to an agreed instant and precision, define daylight-saving and rounding policies, and distinguish null from empty text. Agree on character encoding, Unicode normalization, collation, and whitespace rules before converting; never normalize away meaningful differences without approval. Primary keys enforce a stable non-null unique identity in the database that actually enforces them; indexes improve access but cannot make independently changing systems share a snapshot. In PostgreSQL a repeatable-read transaction gives a stable snapshot within one database, whereas separate databases require an explicitly coordinated boundary, a source change position, or a documented lag/reconciliation policy. Stronger isolation may introduce retries or long-lived snapshots, and it does not automatically synchronize independent systems.
 
 ### A practical sequence
 
@@ -42,3 +71,5 @@ Frequent cheap checks provide early warning; deeper key and field checks cost mo
 ## Further reading
 
 - [Microsoft Learn: Incremental data loading](https://learn.microsoft.com/en-us/azure/data-factory/tutorial-incremental-copy-overview) — background on source windows and progress boundaries relevant to reconciliation.
+- [PostgreSQL set operations](https://www.postgresql.org/docs/current/queries-union.html) — `EXCEPT` and `EXCEPT ALL`.
+- [PostgreSQL table expressions](https://www.postgresql.org/docs/current/queries-table-expressions.html) — joins and grouping behavior.

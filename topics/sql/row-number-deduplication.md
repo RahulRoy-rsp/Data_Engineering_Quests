@@ -22,14 +22,25 @@ SELECT *
 FROM (
   SELECT s.*, ROW_NUMBER() OVER (
     PARTITION BY order_id
-    ORDER BY updated_at DESC, event_id DESC
+    ORDER BY updated_at DESC NULLS LAST, event_id DESC
   ) AS rn
   FROM staging_orders AS s
 ) AS ranked
 WHERE rn = 1;
 ```
 
-The 10:05 row receives `rn = 1` and is returned; the earlier row receives `rn = 2`. The example assumes the timestamp is reliable, the event ID truly resolves ties, and null handling follows an explicit policy. For change events, preserve delete operations and ordering; if the target needs full history, do not throw earlier versions away.
+The 10:05 row receives `rn = 1` and is returned; the earlier row receives `rn = 2`. This example puts missing timestamps last, assumes the event ID is non-null and uniquely resolves ties, and still selects a missing-timestamp row when all versions lack timestamps. Reject those rows instead if a known timestamp is required. For change events, preserve delete operations and ordering; if the target needs full history, do not throw earlier versions away.
+
+To find keys with more than one row before deciding which version to keep, use:
+
+```sql
+SELECT order_id, COUNT(*) AS row_count
+FROM staging_orders
+GROUP BY order_id
+HAVING COUNT(*) > 1;
+```
+
+For the two order-42 rows above, this returns `(42, 2)`. It counts repeated keys, not necessarily invalid records: the two rows may be legitimate history. Null keys form a group too and may need separate validation.
 
 ### From business rule to ranking
 
