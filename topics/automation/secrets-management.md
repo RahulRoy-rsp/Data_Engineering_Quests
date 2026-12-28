@@ -4,7 +4,7 @@
 
 Keep passwords and tokens out of source code, committed configuration, logs, and command-line arguments. Prefer a workload identity—an identity assigned to the running program—or a managed secrets store, provide only the minimum access needed, and use short-lived credentials when supported.
 
-For example, a scheduled connector script can use its service identity to retrieve only its own token at runtime instead of storing a password in Git. This makes access and rotation easier to control, but it also requires properly configured permissions, monitoring, and a plan for secret-store outages.
+For example, a scheduled connector script can use its service identity to retrieve only its own token from Vault or AWS Secrets Manager at runtime instead of storing a password in Git. These stores support access controls and secret lifecycle management; some configurations can issue or rotate credentials. This improves control, but requires properly configured permissions, monitoring, and a plan for store outages. Copying a secret between stores creates another sensitive copy that must be protected and kept in sync.
 
 ## Detailed explanation
 
@@ -19,8 +19,19 @@ A **secret** is a value that grants access, such as a password, API token, or pr
 
 Consider a token accidentally committed to Git: removing it in a later commit does not invalidate it, and earlier history or copies may still expose it. Treat it as compromised, revoke or rotate it promptly, then address exposed copies and investigate access according to policy. Rewriting history alone is not a substitute for revocation.
 
+HashiCorp Vault is one possible secrets-management system: workloads authenticate, policies restrict the operations they may perform, and supported secret engines can issue dynamic credentials, such as database credentials. For example, a read-only pipeline identity can be allowed to obtain only credentials for its reporting database, rather than an administrator password. Dynamic credentials reduce the lifetime of a leaked credential but require Vault availability, correct policy, and tested renewal and revocation procedures.
+
+AWS Secrets Manager is another managed store: it retrieves secrets at runtime, encrypts them using AWS Key Management Service (KMS), supports configured rotation, and integrates with AWS CloudTrail for API audit events. Give the workload's IAM role access to only the required secret and, where applicable, permission to use its KMS key; resource policies and key policies also matter. A separate deployment role may need ECR push permissions, while Lambda image retrieval needs its own properly scoped ECR access. Avoid giving an application's execution role deployment privileges merely because both use the same image. Review current same-account and cross-account access rules.
+
+### Transferring between secret stores
+
+Suppose an authorized migration moves a database password from Vault to Secrets Manager. First establish the owner, destination, permitted region, identity permissions, encryption key, retention, and audit requirements. Prefer a managed integration or narrowly scoped transfer process over copying values into terminals, CI output, files, command arguments, or Terraform state. Authenticate both sides using short-lived workload identities; transmit over authenticated TLS and keep the value only in memory as far as practical. Verify destination access and consumer connectivity without displaying the value. Coordinate versioning and rotation: an old copied credential can become stale or outlive revocation, and the two stores do not automatically rotate in lockstep. After validating the approved cutover, revoke or remove obsolete copies according to policy and investigate any exposure. A transfer creates another sensitive copy and increases the access and incident-response surface.
+
 Environment variables can deliver a secret to a process, but they are not automatically a secure vault; process inspection, diagnostics, child processes, or accidental logging can expose them. A secret manager also has trade-offs: access policy errors or an outage can prevent a job from running, and caching a secret reduces calls but can delay rotation or increase exposure. Choose a mechanism based on the platform's controls and the workload's needs. See [connector configuration](connector-configuration.md) and [testing without real connectors](testing-without-real-connectors.md).
 
 ## Further reading
 
 - [OWASP: Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) — access, rotation, auditing, and incident response practices.
+- [What is HashiCorp Vault?](https://developer.hashicorp.com/vault/docs/what-is-vault) — authentication, policies, and secret engines.
+- [AWS Secrets Manager overview](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html) — retrieval, rotation, encryption, and auditing.
+- [Lambda image permissions](https://docs.aws.amazon.com/lambda/latest/dg/images-create.html) — ECR image access for Lambda.

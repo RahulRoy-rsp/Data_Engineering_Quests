@@ -13,6 +13,9 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 - [Encapsulation, inheritance, polymorphism, and composition](../topics/python/oop-composition-inheritance.md)
 - [Python instance, class, and static methods](../topics/python/instance-class-static-methods.md)
 - [When to prefer functions over classes](../topics/python/functions-vs-classes.md)
+- [Collections, iterators, and generators](../topics/python/collections-iterators-generators.md)
+- [Exceptions, context managers, and logging](../topics/python/exceptions-context-managers-logging.md)
+- [Bash arguments, streams, and exit status](../topics/automation/bash-arguments-exit-status.md)
 
 **Planned:** Data formats; command-line and version-control basics; additional SQL and Python fundamentals.
 
@@ -26,6 +29,9 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 - [Normalization and denormalization](../topics/data-modeling/normalization-denormalization.md)
 - [Slowly changing dimensions](../topics/data-modeling/slowly-changing-dimensions.md)
 - [Many-to-many joins and inflated metrics](../topics/data-modeling/many-to-many-join-fanout.md)
+- [PostgreSQL transactions, isolation, and upserts](../topics/sql/postgres-transactions-upserts.md)
+- [PostgreSQL indexes and query plans](../topics/sql/postgres-indexes-query-plans.md)
+- [Timestamp-based retention deletes](../topics/sql/postgres-retention-delete.md)
 
 **Planned:** Transactions; indexes; additional relational concepts.
 
@@ -51,6 +57,8 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 
 ## 5. Streaming and real-time systems
 
+- [Kafka topics, partitions, and consumers](../topics/kafka/topics-partitions-consumers.md)
+- [Kafka Connect, JDBC modes, and restarts](../topics/kafka/connect-jdbc-modes-restarts.md)
 - [Batch versus streaming](../topics/fundamentals/batch-vs-streaming.md)
 - [Late data, duplicates, updates, and deletes](../topics/data-reliability/late-duplicates-updates-deletes.md)
 
@@ -59,15 +67,23 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 ## 6. Orchestration and delivery
 
 - [Orchestration, dependencies, schedules, and retries](../topics/fundamentals/orchestration-dependencies.md)
+- [AWS orchestration and partial failures](../topics/aws/orchestration-parallel-failures.md)
 - [Schema changes, retries, and backfills](../topics/data-reliability/schema-retries-backfills.md)
 - [Validating connector configuration](../topics/automation/connector-configuration.md)
 - [Logging, exceptions, and retries for automation](../topics/automation/logging-errors-retries.md)
 - [Testing without real connectors](../topics/automation/testing-without-real-connectors.md)
+- [Terraform and Alembic migrations](../topics/automation/terraform-alembic-migrations.md)
+- [Terraform count versus for_each](../topics/automation/terraform-count-for-each.md)
+- [GitHub Actions and static analysis](../topics/automation/github-actions-static-analysis.md)
 
 **Planned:** Deployment and versioning; additional orchestration and testing practices.
 
 ## 7. Cloud and platform services
 
+- [Glue, S3, and Athena](../topics/aws/glue-s3-athena.md)
+- [Lambda container images and ECR](../topics/aws/lambda-container-images-ecr.md)
+- [Lambda limits, private networking, and monitoring](../topics/aws/lambda-limits-network-monitoring.md)
+- [Hudi and Iceberg table formats](../topics/aws/hudi-iceberg-table-formats.md)
 - [Snowflake databases, schemas, warehouses, and roles](../topics/snowflake/databases-schemas-warehouses-roles.md)
 - [Snowflake micro-partitions and pruning](../topics/snowflake/micro-partitions-pruning.md)
 - [Snowflake query history and profile](../topics/snowflake/query-history-profile.md)
@@ -79,7 +95,9 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 - [Monitoring and investigating pipeline loads](../topics/fundamentals/monitor-investigate-load.md)
 - [Data-quality checks](../topics/data-reliability/data-quality-checks.md)
 - [Source-to-target reconciliation](../topics/data-reliability/source-target-reconciliation.md)
+- [Schema versus data comparison](../topics/data-reliability/schema-vs-data-comparison.md)
 - [Managing secrets](../topics/automation/secrets-management.md)
+- [Retention, archives, and S3 storage classes](../topics/aws/retention-archive-storage-classes.md)
 
 **Planned:** Access control; privacy; metadata and lineage; recovery.
 
