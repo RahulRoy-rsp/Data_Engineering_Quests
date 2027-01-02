@@ -26,10 +26,24 @@ Finally reconcile output keys and values, not only counts. Limit concurrency to 
 3. If PostgreSQL did not commit, replay the same input to PostgreSQL only. Match by the destination's stable key, skip stale versions, and record the successful batch with its writes. Do not use a moving cutoff: the retry could pick up different input.
 4. Compare each destination with the expected result for `B17` at the same logical boundary. Mark the batch complete only after both are verified. A per-target marker tracks recovery; it does not make the two commits atomic. Check the deployed Glue version for supported Hudi features.
 
-**Key takeaway:** Save what the batch read and what each target committed. Retry the missing work, not the entire workflow by default.
+### Practice: run 100 table jobs without overloading the warehouse
+
+Start with a shared limit on unfinished jobs, not just a delay between submissions. At one submission per minute, jobs that take ten minutes from submission to completion leave roughly ten in flight once the flow steadies. If they take twenty minutes, roughly twenty overlap. With four shared slots, a fifth job waits until an earlier one finishes. Four slots per workflow execution are not four globally: two overlapping runs can use eight. One table job can also submit multiple queries, so track warehouse queries separately.
+
+In AWS Step Functions, an Inline `Map` repeats steps for each table, and `MaxConcurrency` limits active iterations within that Map. It only limits downstream work if the iteration stays active until that work finishes. A `Wait` state pauses the workflow; it does not check completion. A Lambda invocation with `InvocationType: Event` acknowledges acceptance, not completion, and asynchronous delivery can produce duplicates. Amazon Elastic Container Service (ECS) `RunTask.sync` waits for the task lifecycle in a supported workflow. Design the worker and its status check so that success means the intended write committed, not merely that a container stopped.
+
+For a limit across overlapping runs, use a shared dispatcher or queue with bounded consumers that hold their slots until completion. A callback or status poll can confirm the outcome. If a wait times out, check whether the original query is still running or has committed before releasing its slot and replaying it. Bounded retries with increasing delays and random variation help with transient failures, not bad schema or invalid inputs. A shared queue smooths bursts but adds work to track stuck jobs and reconcile failures.
+
+Redshift workload management (WLM) schedules warehouse queries; it does not limit how many jobs the orchestrator submits. Measure submission-to-start time, warehouse queue time versus query execution time, in-flight jobs and queries, failure rates, throughput, and report latency. If queues grow without more jobs finishing, try lowering overlap. If execution dominates, inspect plans for excess scans, data movement, uneven work, or waits on locks. Distribution affects where rows live and whether joins move them; sort keys can help skip blocks for range filters. Check the actual workload before changing either.
+
+**Key takeaway:** Dispatch is not completion. Bound unfinished work, verify what each target committed, and retry only what is missing.
 
 ## Further reading
 
+- [Step Functions Inline Map](https://docs.aws.amazon.com/step-functions/latest/dg/state-map-inline.html) and [Wait states](https://docs.aws.amazon.com/step-functions/latest/dg/state-wait.html) — limits on active iterations and how pauses work.
+- [Step Functions Lambda integration](https://docs.aws.amazon.com/step-functions/latest/dg/connect-lambda.html) and [Lambda async error handling](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html) — asynchronous invocation, retries, and duplicate delivery.
+- [Step Functions ECS integration](https://docs.aws.amazon.com/step-functions/latest/dg/connect-ecs.html) — running a task and waiting with `.sync`.
+- [Redshift workload management](https://docs.aws.amazon.com/redshift/latest/dg/c_workload_mngmt_classification.html) — how the warehouse classifies and queues queries.
 - [AWS Step Functions: Parallel state](https://docs.aws.amazon.com/step-functions/latest/dg/state-parallel.html) — branch failures and the limits of cancellation.
 - [AWS Glue: Apache Hudi](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-format-hudi.html) — supported versions and integration details.
 

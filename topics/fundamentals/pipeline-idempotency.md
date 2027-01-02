@@ -53,10 +53,23 @@ Log the run ID, input version and cutoff, input and output counts, rejected coun
 
 **Interview follow-up: What distinguishes an incomplete load from a publish that timed out after committing?** An incomplete load can leave staging rows but no committed publication record. A committed publish leaves a matching record in the target transaction, even if the orchestrator reported a timeout.
 
-**Key takeaway:** Judge a retry by the state it leaves behind. Pin the inputs, validate before making results visible, and record publication with the data change.
+### Practice: keep version writes and report publication consistent
+
+For historical customer versions, identify the logical write by target, cutoff, and source revision. Retrying that identity uses the same input; a corrected revision is new work. Validate duplicate keys in staging, use explicit column mappings, and distinguish [changed attributes](../data-modeling/slowly-changing-dimensions.md#practice-compare-nullable-attributes-before-creating-a-version) from unchanged ones. For an in-order change from Standard to Premium, close the previous interval and insert the new version in one transaction, together with a completion record where supported. On an ambiguous commit, reconcile before replaying. A late change may need to split an older interval instead of closing the open one.
+
+A per-period run key does not stop two different periods from writing conflicting history. Serialize same-target writers or use a conflict policy that re-reads state and retries the entire transaction; check the effective order as well. Serialization costs throughput. Amazon Redshift treats primary-key, unique, and foreign-key constraints as informational, though it enforces `NOT NULL`. Validate uniqueness and interval rules rather than relying on those declarations to reject bad writes.
+
+For a March 10 report, suppose Customers commits but Orders fails. Store both outputs under a batch version and keep the previous complete batch visible until both new tables have passed validation. Then change the report-facing pointer to the new batch. Each report run must pin that batch ID across its reads; a readiness flag cannot hide partial changes already exposed through unversioned tables. Track worker status separately from publication readiness. In Power BI, Import needs a refresh against the published batch; DirectQuery sends queries to the source during use, so visibility and warehouse contention matter directly.
+
+Test identical reruns, duplicate keys, null transitions, concurrent writers, late changes, schema drift, and failures both before commit and after commit but before acknowledgement. Check that the report stays on the old batch until the new one is complete. Log the stable run ID, table, cutoff, task or query ID, row counts, and outcome without sensitive data.
+
+**Key takeaway:** A transaction makes related writes succeed or fail together. Idempotency makes replay safe. Publication makes a complete batch visible to readers.
 
 ## Further reading
 
+- [Amazon Redshift constraints](https://docs.aws.amazon.com/redshift/latest/dg/t_Defining_constraints.html) — which declarations are informational and which are enforced.
+- [Amazon Redshift isolation](https://docs.aws.amazon.com/redshift/latest/dg/c_serial_isolation.html) — concurrent transactions and isolation behavior.
+- [Power BI DirectQuery](https://learn.microsoft.com/en-us/power-bi/connect-data/desktop-directquery-about) — how querying the source differs from importing data.
 - [AWS Glue JDBC connections](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-connect-jdbc-home.html) — connection settings and options for parallel reads.
 - [Terraform introduction](https://developer.hashicorp.com/terraform/intro) — how Terraform declares and manages infrastructure.
 - [Microsoft Learn: Idempotent consumer pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer) — duplicate processing, stable keys, and safe side effects.

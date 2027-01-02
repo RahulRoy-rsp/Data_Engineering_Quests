@@ -18,9 +18,33 @@ A **grant** allows an action on an object. A **row policy** controls which recor
 
 Test the actual roles and paths: direct tables, views, scheduled exports, and downstream copies. Confirm that the analyst can read headcount but can't retrieve salary or the underlying roster. Small groups can reveal individual information even in a summary, so follow the organization's disclosure policy. Review grants when roles change, and avoid copying real employee data into development when synthetic data will do.
 
+### Practice: check schema usage and table read access separately
+
+In a disposable PostgreSQL database, use an administrator allowed to create roles and objects. Choose unused names. This exercise uses PostgreSQL, not Redshift, and rolls back the sandbox objects at the end.
+
+```sql
+BEGIN;
+CREATE ROLE demo_orders_reader NOLOGIN;
+CREATE SCHEMA demo_sales;
+CREATE TABLE demo_sales.orders (order_id integer);
+GRANT SELECT ON demo_sales.orders TO demo_orders_reader;
+
+SELECT has_schema_privilege('demo_orders_reader', 'demo_sales', 'USAGE') AS schema_usage,
+       has_table_privilege('demo_orders_reader', 'demo_sales.orders', 'SELECT') AS table_select;
+
+GRANT USAGE ON SCHEMA demo_sales TO demo_orders_reader;
+
+SELECT has_schema_privilege('demo_orders_reader', 'demo_sales', 'USAGE') AS schema_usage,
+       has_table_privilege('demo_orders_reader', 'demo_sales.orders', 'SELECT') AS table_select;
+ROLLBACK;
+```
+
+Expect `false | true` before the schema grant and `true | true` after it, assuming no custom defaults or other grants such as `PUBLIC` access. The functions check the specified role's privileges without scanning order rows; inherited grants can affect the result. For many roles and objects, check the intended role–object pairs rather than assuming one success covers them all. For a newly created table, also try a minimal read as the intended reader (or use `SET ROLE` with appropriate authority in a sandbox). That tests name resolution and actual query behavior, not the deployer's privileges.
+
 **Key takeaway:** First restrict access to what the job needs; then mask sensitive values that users don't need to see in the data they can access.
 
 ## Further reading
 
+- [PostgreSQL privilege inquiry functions](https://www.postgresql.org/docs/current/functions-info.html) — testing effective privileges for a specified role and object.
 - [Snowflake: Dynamic Data Masking](https://docs.snowflake.com/en/user-guide/security-column-ddm-intro) — explains query-time column masking and policy behavior.
 - [Snowflake databases, schemas, warehouses, and roles](../snowflake/databases-schemas-warehouses-roles.md) — introduces role-based permissions.

@@ -85,6 +85,9 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 - [Terraform and Alembic migrations](../topics/automation/terraform-alembic-migrations.md)
 - [Terraform count versus for_each](../topics/automation/terraform-count-for-each.md)
 - [GitHub Actions and static analysis](../topics/automation/github-actions-static-analysis.md)
+- [Flyway migration history and live schema drift](../topics/automation/flyway-migration-history.md)
+- [Using Git to select targets without skipping pending migrations](../topics/automation/github-actions-static-analysis.md#practice-route-by-git-and-migrate-by-target-history)
+- [Renaming a column without breaking readers](../topics/data-reliability/schema-retries-backfills.md#practice-rename-a-column-without-breaking-readers)
 
 **Planned:** Deployment and versioning; additional orchestration and testing practices.
 
@@ -110,6 +113,8 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 - [Schema versus data comparison](../topics/data-reliability/schema-vs-data-comparison.md)
 - [Managing secrets](../topics/automation/secrets-management.md)
 - [Least-privilege access and data masking](../topics/security/least-privilege-data-masking.md)
+- [Deploying with a Vault credential and verifying access](../topics/automation/secrets-management.md#practice-deploy-with-a-vault-credential-and-verify-access)
+- [Checking PostgreSQL schema usage and table reads separately](../topics/security/least-privilege-data-masking.md#practice-check-schema-usage-and-table-read-access-separately)
 - [Retention, archives, and S3 storage classes](../topics/aws/retention-archive-storage-classes.md)
 
 **Planned:** Access control; privacy; metadata and lineage; recovery.
@@ -128,6 +133,12 @@ Revisit the examples and trade-offs above, then practice explaining your reasoni
 - [Porting SQL without changing the result](../topics/sql/port-sql-preserve-results.md)
 - [Calculating a charge without changing the asset grain](../topics/sql/joins-unmatched-records.md#practice-calculate-a-charge-without-changing-the-asset-grain)
 - [Publishing a complete lookup load after a retry](../topics/fundamentals/pipeline-idempotency.md#practice-publish-a-complete-lookup-load-after-a-retry)
+- [Looking up a historical version at an exact boundary](../topics/data-modeling/slowly-changing-dimensions.md#practice-look-up-a-version-at-an-exact-boundary)
+- [Detecting invalid or overlapping validity intervals](../topics/data-modeling/slowly-changing-dimensions.md#practice-detect-invalid-or-overlapping-intervals)
+- [Comparing nullable attributes before creating a version](../topics/data-modeling/slowly-changing-dimensions.md#practice-compare-nullable-attributes-before-creating-a-version)
+- [Running 100 table jobs without overloading the warehouse](../topics/aws/orchestration-parallel-failures.md#practice-run-100-table-jobs-without-overloading-the-warehouse)
+- [Keeping version writes and report publication consistent](../topics/fundamentals/pipeline-idempotency.md#practice-keep-version-writes-and-report-publication-consistent)
+- [Deploying and testing a lower concurrency limit](../topics/automation/terraform-alembic-migrations.md#practice-deploy-a-lower-concurrency-limit-and-test-it)
 
 **Planned:** Scalability and performance; architecture trade-offs; system design; explaining technical decisions.
 

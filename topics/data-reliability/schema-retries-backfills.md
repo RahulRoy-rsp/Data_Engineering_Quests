@@ -23,7 +23,17 @@ An **idempotent** operation has the same intended result when repeated. Suppose 
 
 An upsert alone does not necessarily undo rows that are no longer in the recomputed result, protect external side effects, or prevent a stale version from winning. For external calls, use a supported idempotency key or reconcile uncertain outcomes. Retain enough input and version metadata to replay, while observing privacy and deletion requirements. Backfills can change already-published totals, so tell consumers, monitor resource usage, and compare results after publication. See [late data and deletes](late-duplicates-updates-deletes.md) and [reconciliation](source-target-reconciliation.md).
 
-**Key takeaway:** Reprocess a known slice, validate it before publishing, and keep live runs from overwriting it.
+### Practice: rename a column without breaking readers
+
+Suppose existing reports read `orders.status` and new ones will read `order_state`. Treat both names as a temporary contract:
+
+1. **Expand.** Add `order_state` without removing `status`. Check that older clients still work; even an added column can break a client that expects a fixed `SELECT *` shape.
+2. **Migrate.** Keep the columns consistent while both names are in use. For example, make writes update both in the same transaction, then backfill old rows in batches without overwriting newer writes. If old writers can update only `status`, move them first or use a database-supported synchronization mechanism. Compare the columns and test old and new readers before switching traffic.
+3. **Contract.** Once usage checks show nothing needs `status`, remove it in a separate reviewed migration. A maintenance window is a simpler alternative if all readers and writers can switch together. Staging the rollout takes longer and can duplicate data temporarily, but limits the immediate impact of a mistake.
+
+Before deployment, validate migration history and target scope, rehearse on the target engine in a test environment, and prepare a tested recovery plan for destructive changes. After deployment, inspect the actual columns and run representative queries as the reader, not the deployer. Record the result for each required database. A forward fix can correct a compatible mistake, but it cannot recreate deleted data without a recovery source.
+
+**Key takeaway:** Keep the old interface working until consumers can use the new one. Verify the live data and reader behavior, not just the deployment status.
 
 ## Further reading
 
