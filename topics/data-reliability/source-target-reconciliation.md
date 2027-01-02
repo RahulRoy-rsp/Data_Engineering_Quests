@@ -46,6 +46,25 @@ ORDER BY id;
 
 The output is `(8, missing)` and `(9, unexpected)`. Key 7 matches and is filtered out. The join finds missing and extra keys in one pass through the comparison logic; it does not compare values for shared keys or check duplicates. Check the query plan before assuming a particular join strategy or runtime.
 
+### Practice: compare identity and nullable values together
+
+Both environments below have two rows. Compare the same logical snapshot on each side, and verify that `id` is unique and non-null before using it to detect missing rows.
+
+```sql
+WITH a(id, qty) AS (VALUES (1, 4), (2, NULL::integer)),
+     b(id, qty) AS (VALUES (1, 5), (3, NULL::integer))
+SELECT COALESCE(a.id, b.id) AS id,
+       CASE WHEN a.id IS NULL THEN 'only_b'
+            WHEN b.id IS NULL THEN 'only_a' ELSE 'changed' END AS status
+FROM a FULL JOIN b ON a.id = b.id
+WHERE a.id IS NULL OR b.id IS NULL OR a.qty IS DISTINCT FROM b.qty
+ORDER BY id;
+```
+
+The result is `(1, changed)`, `(2, only_a)`, and `(3, only_b)`. Test existence on `id`, not on `qty`: a real row can have an unknown quantity. `IS DISTINCT FROM` treats two null quantities as equal and a null versus a known quantity as different.
+
+**Interview follow-up: What if IDs repeat or a small numeric difference is allowed?** If one row per ID is the contract, report duplicates before joining. If repeats are valid, compare at a finer grain or compare the counts of each normalized row. For numeric tolerance, agree on units and an absolute or relative threshold; apply it to matched, non-null values, with a separate rule for nulls.
+
 ### Set, multiset, and join comparisons
 
 In PostgreSQL, `EXCEPT` compares whole selected rows but removes duplicate results. `EXCEPT ALL` preserves multiplicity by subtracting occurrences. For source amounts `(10, 10, NULL)` and target amounts `(10, NULL)`, ordinary `EXCEPT` returns no rows, while `EXCEPT ALL` returns one `10`. PostgreSQL's set operations treat nulls as matching for duplicate elimination, unlike `NULL = NULL` in an ordinary join. Compare in **both** directions to detect excess rows on either side:

@@ -29,7 +29,9 @@ Suppose an authorized migration moves a database password from Vault to Secrets 
 
 Environment variables can deliver a secret to a process, but they are not automatically a secure vault; process inspection, diagnostics, child processes, or accidental logging can expose them. A secret manager also has trade-offs: access policy errors or an outage can prevent a job from running, and caching a secret reduces calls but can delay rotation or increase exposure. Choose a mechanism based on the platform's controls and the workload's needs. See [connector configuration](connector-configuration.md) and [testing without real connectors](testing-without-real-connectors.md).
 
-**Key takeaway:** Keep the credential out of the code; let an authorized workload obtain only what it needs at runtime.
+**Interview follow-up: Why isn't scanning Lambda logs enough?** A credential can leak before the function ever runs. In a synthetic comparison service, let a setup identity copy one approved secret from Vault to Secrets Manager, a deployment identity push the image and configure the secret reference, and the function identity read only that secret. Give the database account separate read-only grants on the tables it compares. Check CI output, build artifacts, command arguments, and Terraform plans and state as well as runtime logs. Pass Terraform the secret reference rather than the value where possible: [`sensitive` redacts normal display but does not prevent persistence](terraform-alembic-migrations.md).
+
+**Key takeaway:** Keep the credential out of code and artifacts; let each identity access only what it needs.
 
 ## Further reading
 

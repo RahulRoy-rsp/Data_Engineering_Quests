@@ -21,6 +21,8 @@ With `for_each = { logs = {...}, reports = {...} }`, addresses are `example.buck
 
 `for_each` keys must be known before apply and cannot be sensitive, because keys appear in resource addresses and user interfaces. Do not use secret values as keys; if a map contains sensitive values, derive and use only non-sensitive identifiers where appropriate. Avoid unstable generated keys. Review state and plan storage, locking, and separate environments; see [Terraform state and migrations](terraform-alembic-migrations.md).
 
+**Key takeaway:** Use `count` when position or quantity is the identity; use `for_each` when each instance has a stable name. Review the plan when that name changes.
+
 ## Further reading
 
 - [Terraform `for_each`](https://developer.hashicorp.com/terraform/language/meta-arguments/for_each) — key-based addresses and limitations.
