@@ -118,6 +118,10 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 
 Revisit the examples and trade-offs above, then practice explaining your reasoning without implying that you personally used every feature.
 
+- [Polling progress versus target record identity](../topics/kafka/connect-jdbc-modes-restarts.md#practice-keep-source-progress-separate-from-record-identity)
+- [Recovering when only one destination commits](../topics/aws/orchestration-parallel-failures.md#practice-hudi-commits-but-postgresql-times-out)
+- [Finding missing and unexpected keys when counts match](../topics/data-reliability/source-target-reconciliation.md#practice-equal-counts-different-keys)
+
 **Planned:** Scalability and performance; architecture trade-offs; system design; explaining technical decisions.
 
 [Choose a pathway](../README.md) · [Browse the author-curated pathway](career.md)

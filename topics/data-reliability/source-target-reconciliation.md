@@ -30,6 +30,22 @@ WHERE s.amount IS DISTINCT FROM t.amount;
 
 This returns both IDs in that example. It compares matching keys only; use separate anti-joins to find missing and unexpected keys. Apply agreed conversions and rounding before comparing if source and target types or business rules differ.
 
+### Practice: equal counts, different keys
+
+Suppose the expected and actual rows represent the same fixed batch. After checking that the keys are unique and non-null on both sides, compare them with a full outer join:
+
+```sql
+WITH expected(id) AS (VALUES (7), (8)),
+     actual(id) AS (VALUES (7), (9))
+SELECT COALESCE(e.id, a.id) AS id,
+       CASE WHEN a.id IS NULL THEN 'missing' ELSE 'unexpected' END AS status
+FROM expected e FULL OUTER JOIN actual a ON e.id = a.id
+WHERE e.id IS NULL OR a.id IS NULL
+ORDER BY id;
+```
+
+The output is `(8, missing)` and `(9, unexpected)`. Key 7 matches and is filtered out. The join finds missing and extra keys in one pass through the comparison logic; it does not compare values for shared keys or check duplicates. Check the query plan before assuming a particular join strategy or runtime.
+
 ### Set, multiset, and join comparisons
 
 In PostgreSQL, `EXCEPT` compares whole selected rows but removes duplicate results. `EXCEPT ALL` preserves multiplicity by subtracting occurrences. For source amounts `(10, 10, NULL)` and target amounts `(10, NULL)`, ordinary `EXCEPT` returns no rows, while `EXCEPT ALL` returns one `10`. PostgreSQL's set operations treat nulls as matching for duplicate elimination, unlike `NULL = NULL` in an ordinary join. Compare in **both** directions to detect excess rows on either side:

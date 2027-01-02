@@ -23,6 +23,8 @@ Prevent conflicting deploys with GitHub Actions environment-specific concurrency
 
 For example, a static rule might flag a possible null dereference even if the existing unit tests pass. Investigate the actual control flow; a finding is not automatically a real defect, and no finding does not prove correctness. Quality gates can enforce agreed thresholds but can also block releases on false positives or miss data-dependent runtime failures. Configure rules, review findings, and combine them with human review and real service integration tests.
 
+**Key takeaway:** Build once and promote the same artifact after each environment's checks pass. Static analysis flags suspicious code; integration tests verify that the deployed pieces work together.
+
 ## Further reading
 
 - [GitHub Actions OpenID Connect](https://docs.github.com/en/actions/concepts/security/openid-connect) — exchanging job identity for short-lived cloud access.

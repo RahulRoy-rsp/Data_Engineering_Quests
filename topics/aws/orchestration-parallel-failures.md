@@ -19,7 +19,19 @@ Catch failures at the branch or item level when the requirement is to retain ind
 
 Finally reconcile output keys and values, not only counts. Limit concurrency to downstream capacity, apply least privilege, emit run identifiers, and test failure after a successful side effect. Standard and Express workflows differ in supported integration patterns, execution behavior, limits, and pricing; choose and verify against the current service documentation.
 
+### Practice: Hudi commits, but PostgreSQL times out
+
+1. Before running batch `B17`, save the exact input range or file manifest. Track Hudi and PostgreSQL outcomes separately. A Step Functions failure does not undo a Hudi commit.
+2. Treat the PostgreSQL timeout as **unknown**, not as proof of rollback. Look for a durable batch marker written in the same PostgreSQL transaction as the data, or reconcile the expected changes. Verify that the original attempt is no longer writing before starting another one.
+3. If PostgreSQL did not commit, replay the same input to PostgreSQL only. Match by the destination's stable key, skip stale versions, and record the successful batch with its writes. Do not use a moving cutoff: the retry could pick up different input.
+4. Compare each destination with the expected result for `B17` at the same logical boundary. Mark the batch complete only after both are verified. A per-target marker tracks recovery; it does not make the two commits atomic. Check the deployed Glue version for supported Hudi features.
+
+**Key takeaway:** Save what the batch read and what each target committed. Retry the missing work, not the entire workflow by default.
+
 ## Further reading
+
+- [AWS Step Functions: Parallel state](https://docs.aws.amazon.com/step-functions/latest/dg/state-parallel.html) — branch failures and the limits of cancellation.
+- [AWS Glue: Apache Hudi](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-format-hudi.html) — supported versions and integration details.
 
 - [AWS Step Functions overview](https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html) — workflow types, service integrations, parallelism, and error handling.
 - [Source-to-target reconciliation](../data-reliability/source-target-reconciliation.md) — key and field-level validation.
