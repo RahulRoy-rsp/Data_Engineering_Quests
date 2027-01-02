@@ -22,6 +22,10 @@ For example, a policy might allow three total attempts with waits near one and t
 
 Logs are valuable, but raw requests, responses, exception messages, and tracebacks may contain confidential data. Avoid logging them indiscriminately, redact sensitive fields, and restrict log access. See [configuration validation](connector-configuration.md), [secrets management](secrets-management.md), and [testing without real connectors](testing-without-real-connectors.md).
 
+**Interview follow-up: The create request timed out. Is it safe to send again?** Not by default. Reuse the same service-supported idempotency key, or check remote state against the intended configuration before deciding what to do.
+
+**Key takeaway:** Log enough to explain what happened, and retry only when the failure is temporary and repeating the operation is safe.
+
 ## Further reading
 
 - [Python logging HOWTO](https://docs.python.org/3/howto/logging.html) — log levels, configuration, and exception logging.

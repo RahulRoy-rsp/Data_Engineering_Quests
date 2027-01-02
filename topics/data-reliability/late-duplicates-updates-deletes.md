@@ -28,6 +28,8 @@ Updates require a source-defined ordering rule. A timestamp alone may tie or arr
 
 Each approach has costs: manifests take storage, replay uses compute, and ordering may not be reliable. Monitor late arrivals, duplicates, failed writes, and deletes; test retries and out-of-window corrections rather than silently discarding questionable records.
 
+**Key takeaway:** Track file identity for delivery, row identity for matching, and version for deciding what wins.
+
 ## Further reading
 
 - [Microsoft Learn: Incremental loading and change tracking](https://learn.microsoft.com/en-us/azure/data-factory/tutorial-incremental-copy-overview) — source boundaries and change tracking approaches.

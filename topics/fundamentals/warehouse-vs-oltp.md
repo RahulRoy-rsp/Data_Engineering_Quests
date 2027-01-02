@@ -38,6 +38,8 @@ For a concrete comparison, suppose the operational system has orders `(101, East
 - Separation reduces competition for resources, but introduces costs, data access responsibilities, and **freshness lag**: the delay between a source change and its appearance in the report. Agree on an acceptable delay and monitor it.
 - Do not assume an OLTP database cannot run reports or that a warehouse cannot update rows. Small reports, read replicas, and hybrid systems can be appropriate; test the actual workload. Define a consistent sales rule and protect customer data in every copy.
 
+**Key takeaway:** Run the business in the transactional database; study the business in the warehouse.
+
 ## Further reading
 
 - [Microsoft Learn: Online transaction processing](https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-transaction-processing) — how transactional systems work and why large analytical queries can be challenging for them.

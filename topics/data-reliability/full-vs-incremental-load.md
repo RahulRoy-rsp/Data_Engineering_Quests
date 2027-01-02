@@ -30,6 +30,8 @@ A timestamp query may return the current state rather than every intermediate ch
 
 Incremental loading is useful when a small proportion changes and frequent refreshes matter, but maintaining state and recovery adds complexity. Periodic full reconciliation or a rebuild can complement it. Neither strategy guarantees correctness without checking the source boundary, transformation rules, and published result.
 
+**Key takeaway:** A full load asks for the whole dataset; an incremental load asks for changes and must know where it left off.
+
 ## Further reading
 
 - [Microsoft Learn: Incrementally copy data](https://learn.microsoft.com/en-us/azure/data-factory/tutorial-incremental-copy-overview) — watermarks, change tracking, and incremental loading examples.

@@ -31,6 +31,8 @@ Later, the script may need to manage a network client's connection, configuratio
 
 Functions are not necessarily stateless or automatically easier to test: they can access global state or perform network calls. Keep dependencies explicit where practical. Equally, a class is not required just because there are several functions: functions can also be combined with data classes or injected dependencies—values or clients passed in by the caller. See [classes and objects](classes-objects-oop.md) and [testing connector automation](../automation/testing-without-real-connectors.md).
 
+**Key takeaway:** Start with a function for a clear input and output; add a class when shared state or a lifecycle earns it.
+
 ## Further reading
 
 - [Python tutorial: Defining functions](https://docs.python.org/3/tutorial/controlflow.html) — function inputs, outputs, and behavior.

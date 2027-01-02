@@ -29,6 +29,8 @@ Suppose an authorized migration moves a database password from Vault to Secrets 
 
 Environment variables can deliver a secret to a process, but they are not automatically a secure vault; process inspection, diagnostics, child processes, or accidental logging can expose them. A secret manager also has trade-offs: access policy errors or an outage can prevent a job from running, and caching a secret reduces calls but can delay rotation or increase exposure. Choose a mechanism based on the platform's controls and the workload's needs. See [connector configuration](connector-configuration.md) and [testing without real connectors](testing-without-real-connectors.md).
 
+**Key takeaway:** Keep the credential out of the code; let an authorized workload obtain only what it needs at runtime.
+
 ## Further reading
 
 - [OWASP: Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) — access, rotation, auditing, and incident response practices.

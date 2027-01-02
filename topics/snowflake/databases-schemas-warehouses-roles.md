@@ -30,6 +30,8 @@ A **privilege** grants an operation on an object; a **role** collects privileges
 
 Use separate warehouses when workload isolation or independent sizing justifies their cost; sharing a warehouse can be simpler and cheaper for modest workloads but may cause queueing when concurrency grows. Suspension helps avoid idle compute charges, while resuming takes time and may involve minimum billing; storage is billed separately. Grant the least access needed, and confirm actual account-specific billing and settings rather than assuming a warehouse is free because it is not executing a query.
 
+**Key takeaway:** A database and schema say where the table lives, a warehouse runs the work, and a role grants permission.
+
 ## Further reading
 
 - [Snowflake: Virtual warehouses](https://docs.snowflake.com/en/user-guide/warehouses-overview) — compute, sizing, and warehouse operations.

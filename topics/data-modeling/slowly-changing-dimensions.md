@@ -38,6 +38,8 @@ A March 10 sale matches version 501; an April 2 sale matches version 502. Each f
 
 Agree whether dates describe when the change happened in the business or when the pipeline learned about it. Late corrections may require adjusting intervals or affected facts. Avoid overlapping validity periods, which could match one sale to two versions. Type 2 preserves detail but adds storage and processing; Type 1 can be appropriate for fixing a spelling mistake where retaining the error adds no value.
 
+**Key takeaway:** Type 1 shows the latest attribute; Type 2 shows the attribute that was true at the time.
+
 ## Further reading
 
 - [Microsoft Learn: Slowly changing dimensions](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema) — examples of Type 1 and Type 2 in a dimensional model.

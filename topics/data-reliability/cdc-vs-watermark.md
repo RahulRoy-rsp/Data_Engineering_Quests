@@ -23,6 +23,8 @@ A timestamp poll commonly processes a fixed interval such as `(old_watermark, ne
 
 Choose timestamp polling when the source reliably maintains the column, current state is sufficient, and periodic queries are acceptable. Choose an appropriate CDC mechanism when deletes, lower latency, or change history matter and the source supports it. Check whether it supplies before/after values, per-key ordering and deletes rather than assuming it does. CDC also needs a baseline coordinated with its starting position, durable checkpoints, duplicate-safe consumers, and monitoring of retention: if a reader falls behind retained changes, recovery may require a new snapshot. See [full versus incremental loads](full-vs-incremental-load.md) and [reconciliation](source-target-reconciliation.md).
 
+**Key takeaway:** Change capture tells you what changed; a watermark or checkpoint tells you how far you got.
+
 ## Further reading
 
 - [Microsoft Learn: Incremental copy using watermarks and change tracking](https://learn.microsoft.com/en-us/azure/data-factory/tutorial-incremental-copy-overview) — compares two ways of identifying changed data.

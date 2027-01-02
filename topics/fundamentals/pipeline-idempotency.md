@@ -38,6 +38,8 @@ The same protection must cover the entire observable operation. If writing the t
 
 Idempotency makes failures and backfills easier to recover from; it does not prove the data is complete or correct. Test first run, identical rerun, partial failure, concurrent runs, changed input, and deletion behavior.
 
+**Key takeaway:** Judge a retry by the state it leaves behind, including side effects, not by whether the job ran twice.
+
 ## Further reading
 
 - [Microsoft Learn: Idempotent consumer pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer) — duplicate processing, stable keys, and safe side effects.

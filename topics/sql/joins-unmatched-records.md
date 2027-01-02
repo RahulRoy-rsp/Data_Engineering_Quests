@@ -51,6 +51,8 @@ WHERE NOT EXISTS (
 
 To retain every customer while matching only completed orders, put `o.status = 'complete'` in the `ON` condition. Moving that condition into `WHERE` removes null-extended customers, since `NULL = 'complete'` is not true. Conversely, put it in `WHERE` when you deliberately want only customers with a completed order. Choose the condition based on the question, not just join syntax.
 
+**Key takeaway:** Choose a join by which unmatched rows must survive, then check how many matches each row can have.
+
 ## Further reading
 
 - [PostgreSQL tutorial: joins between tables](https://www.postgresql.org/docs/current/tutorial-join.html) — worked SQL join examples.

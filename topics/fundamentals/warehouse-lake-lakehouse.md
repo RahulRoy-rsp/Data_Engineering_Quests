@@ -38,6 +38,8 @@ A **catalog** helps people find datasets and understand their owners and definit
 
 A warehouse is a natural starting point for consistent, SQL-heavy business reporting; a lake is useful when diverse source files, exploration, or replay are important; a lakehouse can be attractive when teams want managed analytical tables on lake storage. Compare the actual engine's transaction guarantees, supported formats, performance, interoperability, security, and operating effort. Storage may be inexpensive while repeated processing and extra copies are not. The categories overlap: a lake can contain curated tables, a warehouse can hold less-refined data, and a lakehouse does not guarantee that every tool sees identical results or that no copies exist.
 
+**Key takeaway:** A lake stores varied inputs; a warehouse serves curated analysis; a lakehouse adds managed tables to lake storage.
+
 ## Further reading
 
 - [Microsoft Learn: What is a data lake?](https://learn.microsoft.com/en-us/azure/architecture/data-guide/scenarios/data-lake) — lake architecture, layers, and comparison with warehouses.

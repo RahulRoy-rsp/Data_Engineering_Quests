@@ -38,6 +38,8 @@ A **transient** failure is temporary, such as a short network outage. Retry it w
 
 Identify each run's data interval and time zone, including late data and daylight-saving changes, rather than assuming the clock time identifies the data. If a run takes longer than its schedule interval, prevent unsafe overlap or isolate each run's writes. A **backfill** intentionally processes earlier intervals; apply the same dependencies and safe-rerun rules to it. Frequent scheduling may improve freshness but increases resource and coordination costs. A retry policy does not itself prevent duplicate writes or repeated notifications; those effects must be made safe separately.
 
+**Key takeaway:** A schedule says when to start; a dependency says what must be ready; a retry says what to try again safely.
+
 ## Further reading
 
 - [Microsoft Learn: ETL and control flow](https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl) — explains coordinating tasks and their dependencies.

@@ -29,6 +29,8 @@ A **scan** reads table data; pruning avoids reading micro-partitions that cannot
 
 Make one change at a time and compare equivalent inputs, result correctness, warehouse size, concurrency and cache conditions. A reused cached result may make a run look fast without exercising the same work, while different data volumes can distort the comparison. Record the query IDs and relevant metrics, not just wall-clock time. Snowsight history, profile details and longer-term history sources have different access and retention rules, so lack of a visible execution is not proof that it never ran.
 
+**Key takeaway:** Use history to find the slow run; use its profile to find which step did the work.
+
 ## Further reading
 
 - [Snowflake: Query activity and query profile](https://docs.snowflake.com/en/user-guide/ui-snowsight-activity) — finding executions and interpreting profiles.

@@ -38,6 +38,8 @@ This reports repeated keys, not necessarily bad data: multiple legitimate change
 
 A **progress marker** (or watermark) records how far the source has been processed. If it advances before target changes are durable, a crash can skip records; if data is applied before the marker advances, a crash can cause replay, which the design must tolerate. Coordinate marker and data commits where platform guarantees permit, serialize or otherwise coordinate overlapping writers, and test failures at each boundary. A null-safe comparison can intentionally match nulls, but it may also collapse distinct unknown entities; quarantining incomplete keys is often safer than inventing a shared placeholder.
 
+**Key takeaway:** Match on stable identity, compare versions separately, and move the checkpoint only when the data is durable.
+
 ## Further reading
 
 - [Snowflake: MERGE reference](https://docs.snowflake.com/en/sql-reference/sql/merge) — matching and duplicate-source behavior.

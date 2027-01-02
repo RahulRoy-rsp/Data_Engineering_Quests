@@ -83,6 +83,10 @@ if __name__ == "__main__":
 
 The valid input returns a trimmed name; missing type, invalid name, and missing database secret reference raise `ValueError`. `secret_ref` is an identifier, not a password. Production validation should also check allowed fields and reference syntax, avoid printing sensitive configuration, and obtain actual credentials at runtime from a properly authorized secret store. Unit tests do not prove a remote store or database is reachable.
 
+**Interview follow-up: Does a valid file guarantee all 50 connectors will be created?** No. Permissions, remote conflicts, and service failures can still stop a run. Report per-connector outcomes and make reruns safe.
+
+**Key takeaway:** Parse the file, validate the entire plan, and only then change the remote service.
+
 ## Further reading
 
 - [Python: json module](https://docs.python.org/3/library/json.html) — reading JSON and parser behavior; application-specific validation remains necessary.

@@ -39,6 +39,8 @@ HAVING COUNT(*) > 1;
 
 Database constraints can prevent some errors at write time, but do not replace arrival checks or business review. In PostgreSQL, for example, a `CHECK` expression evaluating to null passes, so combine a required-field rule with `NOT NULL`. Thresholds can reduce alert noise, but a gradual deterioration can remain under a per-run threshold; monitor the trend too. See [source-target reconciliation](source-target-reconciliation.md).
 
+**Key takeaway:** Check what should be there, what should be unique, what is allowed, and what must agree.
+
 ## Further reading
 
 - [PostgreSQL: Data constraints](https://www.postgresql.org/docs/current/ddl-constraints.html) — examples of database-enforced checks, uniqueness, and relationships.

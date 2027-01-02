@@ -33,6 +33,8 @@ The grain describes the real event, not merely a list of columns. If an order ca
 
 Not every measure can be summed across every dimension. Daily inventory balances are snapshots: adding Monday's 10 items to Tuesday's 10 does not mean 20 items were in stock on Tuesday. Choose an appropriate aggregation, such as the latest day's balance. A well-defined grain and clear measure definitions make those mistakes easier to spot.
 
+**Key takeaway:** Say “one row per …” before choosing measures or join keys.
+
 ## Further reading
 
 - [Microsoft Learn: Star schema and fact table grain](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema) — examples of dimensions, facts, and granularity.

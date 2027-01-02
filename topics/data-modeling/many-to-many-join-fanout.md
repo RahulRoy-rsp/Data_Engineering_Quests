@@ -33,7 +33,11 @@ Suppose order A is $100 and has both `online` and `promotion`, while order B is 
 
 For a simple order total, sum the order table before introducing tags, or use an existence condition when you only need to filter for a tag. If reports require tag totals that add to the overall total, agree on an allocation rule first: splitting A equally gives $50 per tag, so online becomes $90 and promotion $50. Equal allocation is only one possible business rule, not an automatic truth.
 
+A join can also fan out without a true many-to-many business relationship. One 3-day absence joined by employee ID to two historical employee dimension rows produces 6 reported days. If both versions are intentional, match the absence to the [dimension version in effect](slowly-changing-dimensions.md), or store that version’s key in the fact.
+
 Do not use `SUM(DISTINCT amount)` as a general repair. If two separate orders both cost $100, it counts that dollar value once rather than counting two orders. Validate keys and row counts at each step and compare the resulting totals with a known small example.
+
+**Key takeaway:** A correct `SUM` can still give the wrong answer if the join changed what one row represents.
 
 ## Further reading
 

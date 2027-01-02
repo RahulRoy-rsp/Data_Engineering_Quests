@@ -68,6 +68,8 @@ Normalize timestamps to an agreed instant and precision, define daylight-saving 
 
 Frequent cheap checks provide early warning; deeper key and field checks cost more but are useful after a migration, backfill, or suspicious trend. A match increases confidence, not proof that the source itself is correct. See [data-quality checks](data-quality-checks.md).
 
+**Key takeaway:** Equal counts are a starting point. Compare which records exist and whether their values agree under the same rules.
+
 ## Further reading
 
 - [Microsoft Learn: Incremental data loading](https://learn.microsoft.com/en-us/azure/data-factory/tutorial-incremental-copy-overview) — background on source windows and progress boundaries relevant to reconciliation.
