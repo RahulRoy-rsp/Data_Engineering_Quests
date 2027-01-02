@@ -19,7 +19,17 @@ As a concrete example, a comparison function might need a database driver with n
 
 Docker builds reuse **layers**, which improves repeated builds but can leave old dependencies cached. Pin base-image digests and dependencies for reproducibility, then intentionally update, rebuild, scan, and redeploy to receive fixes. A multi-stage build can keep compilers out of the final image; smaller images reduce transfer and attack surface, though image size alone does not predict runtime performance. Pinning without an update process preserves old vulnerabilities.
 
+### Practice: the database client works locally but is missing in Lambda
+
+First check that the function points to the intended image digest. Inspect that image, not your workstation: was the executable copied into the final build stage? Is it on the runtime `PATH` (the directories searched for commands), executable by Lambda's default user, and built for the right architecture with its shared libraries present? Test by invoking the same image with synthetic input. The local emulator can catch packaging mistakes but cannot verify the deployed function's database access.
+
+If the client starts, distinguish its result from the invocation result. A tool that documents `0 = match`, `1 = differences`, and `2 = error` has completed the comparison at status 1. Return a clear application result such as `differences` rather than treating it as a failed invocation. A timeout or an executable that never starts is not a comparison result. Keep credentials out of arguments and diagnostics. For a scan that cannot reliably finish within Lambda's limits, split it into bounded work against a consistent snapshot or choose a longer-running job; packaging it as an image does not extend the timeout.
+
+**Key takeaway:** ECR stores the artifact, Lambda executes it, and the application reports whether the comparison matched, differed, or failed.
+
 ## Further reading
+
+- [Bash arguments and exit status](../automation/bash-arguments-exit-status.md) — interpreting the comparison tool's documented return codes.
 
 - [AWS Lambda container image requirements](https://docs.aws.amazon.com/lambda/latest/dg/images-create.html) — runtime interface, architecture, filesystem, ECR, and deployment constraints.
 - [Lambda Python container deployment](https://docs.aws.amazon.com/lambda/latest/dg/python-image.html) — a complete build, ECR push, deployment, and digest-resolution example.

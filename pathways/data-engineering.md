@@ -121,6 +121,8 @@ Revisit the examples and trade-offs above, then practice explaining your reasoni
 - [Polling progress versus target record identity](../topics/kafka/connect-jdbc-modes-restarts.md#practice-keep-source-progress-separate-from-record-identity)
 - [Recovering when only one destination commits](../topics/aws/orchestration-parallel-failures.md#practice-hudi-commits-but-postgresql-times-out)
 - [Finding missing and unexpected keys when counts match](../topics/data-reliability/source-target-reconciliation.md#practice-equal-counts-different-keys)
+- [Comparing keys and nullable values in the same query](../topics/data-reliability/source-target-reconciliation.md#practice-compare-identity-and-nullable-values-together)
+- [Diagnosing a missing database client in a Lambda image](../topics/aws/lambda-container-images-ecr.md#practice-the-database-client-works-locally-but-is-missing-in-lambda)
 
 **Planned:** Scalability and performance; architecture trade-offs; system design; explaining technical decisions.
 

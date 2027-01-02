@@ -28,6 +28,8 @@ ORDER BY table_name, ordinal_position;
 
 A result with `numeric_precision=12` in one database and `8` in the other prompts a review. This query alone does not compare constraints, all type modifiers, collations, or PostgreSQL-specific objects, and type representation can vary. Inventory those separately; test migration and application compatibility rather than assuming identical text means identical behavior.
 
+**Key takeaway:** Compare the database rules and the records separately. Matching column definitions and counts do not prove matching values.
+
 ## Further reading
 
 - [PostgreSQL information schema](https://www.postgresql.org/docs/current/information-schema.html) — standardized metadata views, visibility, and limitations.

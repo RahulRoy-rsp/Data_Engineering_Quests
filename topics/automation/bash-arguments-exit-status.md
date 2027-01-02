@@ -33,6 +33,10 @@ To pass a variable number of arguments, use an array and expand `"${args[@]}"`, 
 
 Check the exit status of each operation that affects correctness. For a pipeline such as `producer | consumer`, Bash normally reports the last command's status; `set -o pipefail` changes that behavior, but requires a plan for expected failures and early-closing consumers. `set -e` has exceptions in conditions and compound commands; it is not a complete failure strategy. Send diagnostics to standard error and return a nonzero code when the overall job fails. Test paths containing spaces, wildcards, leading hyphens, and failing commands with synthetic data.
 
+A comparison tool can use a nonzero status for a valid result. If its documentation defines `0` as match, `1` as differences, and `2` as error, capture the status immediately in the `else` branch and use `case` to handle it. Report `1` as a completed comparison with differences, and treat `2` or any unexpected status as an execution failure. Test all three outcomes with a fake command; don't apply these numbers to a different tool without checking its contract.
+
+**Key takeaway:** Quoting preserves argument boundaries; streams carry results and diagnostics; the tool's documented exit codes tell you what happened.
+
 ## Further reading
 
 - [BashGuide: Practices](https://mywiki.wooledge.org/BashGuide/Practices) — quoting, arrays, and checking command status.

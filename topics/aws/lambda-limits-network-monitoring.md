@@ -17,7 +17,13 @@ Imagine a comparison job divides a million rows into 20 ranges. A function reads
 
 For example, if each invocation opens two database connections, 20 concurrent invocations may consume 40 connections. Restricting concurrency to five caps that workload at roughly ten simultaneous connections under this assumption, but lengthens the job. Measure actual connection behavior and account for retries, connection pools, and other clients; concurrency controls are not a substitute for database-side limits.
 
+For a synchronous invocation, inspect both the Lambda response and the application's result. A successful request status alone does not establish that the handler succeeded: check `FunctionError`, then look for the structured comparison outcome in the payload. For example, `differences` with a completed run ID is usable output; a timeout with no completion record is not. Confirm completion in the destination or job ledger for asynchronous invocations rather than treating acceptance of the event as completion.
+
+**Key takeaway:** Size Lambda for a bounded unit of work, cap parallelism for the database, and distinguish invocation health from the comparison result.
+
 ## Further reading
+
+- [Lambda Invoke API](https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html) — request status, function errors, and invocation modes.
 
 - [Lambda VPC configuration](https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html) — private networking, security, and outbound access.
 - [Lambda metric types](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html) — errors, throttles, duration, and concurrency.
