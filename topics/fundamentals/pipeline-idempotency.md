@@ -38,8 +38,25 @@ The same protection must cover the entire observable operation. If writing the t
 
 Idempotency makes failures and backfills easier to recover from; it does not prove the data is complete or correct. Test first run, identical rerun, partial failure, concurrent runs, changed input, and deletion behavior.
 
-**Key takeaway:** Judge a retry by the state it leaves behind, including side effects, not by whether the job ran twice.
+### Practice: publish a complete lookup load after a retry
+
+Suppose stage one publishes asset data as version 42 and stage two prepares a rate lookup for it. Configuration names approved sources and targets; the job validates those choices and gets credentials separately. Terraform can deploy the job, but [the runtime workflow](orchestration-dependencies.md) waits for stage one's completion signal and passes the published version to stage two.
+
+1. **Pin the inputs.** Record a stable run ID, version 42, and the cutoff or snapshot for any other input. A retry uses those same inputs even if stage one has since published version 43.
+2. **Load out of sight.** Write to staging isolated from readers and other attempts. If the job stops after loading 50 of 100 expected rows, the live lookup stays unchanged. On retry, rebuild the staging slice or resume it using verified checkpoints. Before publishing, reconcile expected counts, rejected rows, and keys, and check for duplicate rates.
+3. **Publish and record together.** In a database that supports the required operations in one transaction, apply the validated replacement and record the run ID and input version in that same transaction. Readers see the old lookup or the complete new one. Separate worker connections writing to staging do not automatically share a single transaction with each other or with the final publish. Prevent overlapping runs from publishing an older version over a newer one.
+4. **Resolve a timeout before replaying.** Read the committed publication record from the target. A marker for this run and version proves that the publish committed, even if the response was lost. Staging rows alone prove only that some work happened. If the marker is absent but the original transaction might still be running, resolve that outcome or serialize attempts before republishing.
+
+Staging takes extra space, and publication may hold locks. A keyed upsert can avoid replacing an entire table when only a few values change, but it still needs a stable key and explicit rules for stale versions and deletes. If readers must see all changes together, separate batch commits do not meet that requirement.
+
+Log the run ID, input version and cutoff, input and output counts, rejected counts, and publication status without logging credentials. If the job reads a database in parallel, cap concurrent reads based on measured source capacity so the load does not crowd out application traffic.
+
+**Interview follow-up: What distinguishes an incomplete load from a publish that timed out after committing?** An incomplete load can leave staging rows but no committed publication record. A committed publish leaves a matching record in the target transaction, even if the orchestrator reported a timeout.
+
+**Key takeaway:** Judge a retry by the state it leaves behind. Pin the inputs, validate before making results visible, and record publication with the data change.
 
 ## Further reading
 
+- [AWS Glue JDBC connections](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-connect-jdbc-home.html) — connection settings and options for parallel reads.
+- [Terraform introduction](https://developer.hashicorp.com/terraform/intro) — how Terraform declares and manages infrastructure.
 - [Microsoft Learn: Idempotent consumer pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer) — duplicate processing, stable keys, and safe side effects.
