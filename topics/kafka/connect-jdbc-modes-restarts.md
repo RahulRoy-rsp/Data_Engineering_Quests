@@ -22,7 +22,17 @@ A restart resumes from persisted source offsets or sink consumer-group offsets, 
 
 Monitor connector and task status, worker errors, source polling failures, per-partition consumer lag, throughput, and target errors. Configure error handling and dead-letter queues where supported, alert on failed or stalled tasks, and reconcile source and target. A running task or zero lag does not prove values are correct. Restarting a connector is distinct from resetting offsets; resetting may replay or skip data and requires an explicit recovery plan. See [Kafka partitioning](topics-partitions-consumers.md) and [change capture versus watermarks](../data-reliability/cdc-vs-watermark.md).
 
+### Practice: keep source progress separate from record identity
+
+Suppose asset 7 arrives at version 2, then reappears at version 1. The source watermark limits what the poll reads; it does not decide what the sink writes. At the sink, match on asset ID 7 and update only when the incoming version is newer. The final table still has one row, at version 2. Treat an identical replay as a no-op and flag equal versions with conflicting payloads unless there is an explicit rule to resolve them.
+
+**Interview follow-up: How could a late commit cause a miss?** A poll might advance beyond a timestamp while a transaction with an older timestamp is still uncommitted. The next poll can miss that row even though it has committed by then. A configured timestamp delay can help with bounded delays; target deduplication cannot recover a row that was never emitted. Conversely, crashing after delivery but before saving progress can replay a row, which the sink needs to handle. An index that matches the polling filter and order can reduce scans but adds write cost; verify with the source query plan.
+
+**Key takeaway:** The source position says where to resume; the target key and version say which row to change and whether the change should win.
+
 ## Further reading
+
+- [Confluent JDBC source overview](https://docs.confluent.io/kafka-connectors/jdbc/current/source-connector/overview.html) — explains polling modes and delivery guarantees.
 
 - [Confluent JDBC source configuration](https://docs.confluent.io/kafka-connectors/jdbc/current/source-connector/source_config_options.html) — modes, timestamp delay, and column requirements for this connector.
 - [Apache Kafka Connect user guide](https://kafka.apache.org/42/kafka-connect/user-guide/) — workers, task operation, offsets, and exactly-once prerequisites.

@@ -23,6 +23,8 @@ A **schema** defines a database's tables and columns. Alembic uses revision file
 
 Separate infrastructure plans from data migrations, limit deployment privileges, and record the applied revision. Concurrent deploys must coordinate both Terraform state access and migrations. See [safe deployment practices](github-actions-static-analysis.md).
 
+**Key takeaway:** Terraform tracks the infrastructure that exists; Alembic tracks the database schema changes that ran. Neither history can restore deleted data by itself.
+
 ## Further reading
 
 - [Terraform state](https://developer.hashicorp.com/terraform/language/state) — resource mapping and secure collaborative state.
