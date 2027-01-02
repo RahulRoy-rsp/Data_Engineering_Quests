@@ -51,8 +51,32 @@ WHERE NOT EXISTS (
 
 To retain every customer while matching only completed orders, put `o.status = 'complete'` in the `ON` condition. Moving that condition into `WHERE` removes null-extended customers, since `NULL = 'complete'` is not true. Conversely, put it in `WHERE` when you deliberately want only customers with a completed order. Choose the condition based on the question, not just join syntax.
 
+### Practice: calculate a charge without changing the asset grain
+
+North and South each have an asset numbered 1. The rate belongs to the pair `(jurisdiction, asset_id)`, not to the number alone. Assume at most one eligible rate row per pair. Keep both assets, and calculate the charge as units times rate when the rate is known.
+
+```sql
+WITH assets(jurisdiction, asset_id, units) AS (
+  VALUES ('North', 1, 10), ('South', 1, 20)
+), rates(jurisdiction, asset_id, rate) AS (
+  VALUES ('North', 1, 3)
+)
+SELECT a.jurisdiction, a.asset_id, a.units * r.rate AS charge
+FROM assets AS a
+LEFT JOIN rates AS r
+  ON a.jurisdiction = r.jurisdiction AND a.asset_id = r.asset_id
+ORDER BY a.jurisdiction, a.asset_id;
+```
+
+North returns `(North, 1, 30)` and South returns `(South, 1, NULL)`. Joining on `asset_id` alone would incorrectly charge South 60. A second eligible North rate would create a second North result. If rates change over time, include the asset's record date in the match condition and check that validity periods cannot produce two eligible rates. Don't use `DISTINCT` to hide conflicting matches.
+
+**Interview follow-up: How can you tell a missing rate row from a matched row whose rate is null?** Both yield a null charge. Check a right-hand column that cannot be null on a match, such as `r.asset_id` in this equality join. A known zero rate is different: it produces zero for a known quantity.
+
+**Performance:** A hash join typically builds a lookup from one input and probes it with the other. For an equality join with a well-behaved hash and enough memory, this can take roughly O(n + m) work before emitting results or sorting, where n and m are the input sizes. An index can be better for a small set of lookups. In a distributed join, workers may have to move rows between machines (a **shuffle**) to bring matching keys together. Check the actual plan; none of these choices fixes duplicate matches.
+
 **Key takeaway:** Choose a join by which unmatched rows must survive, then check how many matches each row can have.
 
 ## Further reading
 
+- [PostgreSQL table expressions](https://www.postgresql.org/docs/current/queries-table-expressions.html) — matching conditions and the difference between `ON` and `WHERE`.
 - [PostgreSQL tutorial: joins between tables](https://www.postgresql.org/docs/current/tutorial-join.html) — worked SQL join examples.

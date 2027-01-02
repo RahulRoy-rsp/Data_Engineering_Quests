@@ -14,6 +14,10 @@ For a local distance calculation, transform both geometries into a suitable loca
 
 In PostGIS, `ST_SetSRID` labels existing coordinates; it does **not** convert them. `ST_Transform` calculates new coordinates based on the known source CRS. If the source label or axis order is wrong, transformation produces a plausible but incorrect result. Do not assign a new SRID just to silence a mismatch. See [PostGIS geometry and transformations](postgis-geometry-index-joins.md).
 
+**Interview follow-up: How would you tell an axis swap from an unknown CRS?** An axis swap can put a point in the wrong place even when both numbers are in range; check a known location against the source's documented axis order. An unknown CRS means there is no verified way to interpret or transform the numbers. A correctly labeled line or polygon is a different case: its coordinates are meaningful, but reporting a single location requires a separate rule.
+
+**Key takeaway:** Check the reference system, axis order, and units before interpreting coordinates. A new label does not move a point.
+
 ## Further reading
 
 - [PROJ FAQ: axis order and CRS definitions](https://proj.org/en/stable/faq.html) — authority axis order and units.

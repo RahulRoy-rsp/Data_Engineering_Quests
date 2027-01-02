@@ -22,6 +22,8 @@ For the bow tie, validity reports false and a reason identifies the problem. Cap
 
 A **bounding box** is the smallest axis-aligned rectangle containing a shape. Two boxes can overlap even when their actual shapes do not. For example, the parallel segments from `(0,0)` to `(2,2)` and from `(0,1)` to `(1,2)` have overlapping boxes, but their lines `y=x` and `y=x+1` never meet. The box test returns a candidate; the exact test rejects it. An index can first find overlapping boxes, then an exact predicate tests the candidate geometries. `ST_Intersects` includes shared boundary points. For a point exactly on a polygon's edge, `ST_Within(point, polygon)` is false because their interiors do not intersect, while `ST_CoveredBy(point, polygon)` and `ST_Intersects` are true. Invalid geometry, numeric precision, and geography's specific tolerance can affect results; use valid inputs, define tolerances, and test boundary and near-boundary cases. A boundary shared by two polygons can match both, so a spatial join may multiply rows.
 
+**Key takeaway:** Validate the shape before using it, and choose explicitly whether boundary contact counts. A bounding box can rule out a match, but overlap alone cannot confirm one.
+
 ## Further reading
 
 - [PostGIS validity rules](https://postgis.net/docs/using_postgis_dbmanagement.html) — validity and geometry types.

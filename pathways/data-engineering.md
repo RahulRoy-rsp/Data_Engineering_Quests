@@ -123,6 +123,11 @@ Revisit the examples and trade-offs above, then practice explaining your reasoni
 - [Finding missing and unexpected keys when counts match](../topics/data-reliability/source-target-reconciliation.md#practice-equal-counts-different-keys)
 - [Comparing keys and nullable values in the same query](../topics/data-reliability/source-target-reconciliation.md#practice-compare-identity-and-nullable-values-together)
 - [Diagnosing a missing database client in a Lambda image](../topics/aws/lambda-container-images-ecr.md#practice-the-database-client-works-locally-but-is-missing-in-lambda)
+- [Extracting longitude and latitude from eligible points](../topics/spatial/postgis-geometry-index-joins.md#practice-extract-longitude-and-latitude-only-from-eligible-points)
+- [Choosing where to run a spatial join](../topics/spatial/glue-spark-sedona-spatial-processing.md#practice-decide-where-the-spatial-join-should-run)
+- [Porting SQL without changing the result](../topics/sql/port-sql-preserve-results.md)
+- [Calculating a charge without changing the asset grain](../topics/sql/joins-unmatched-records.md#practice-calculate-a-charge-without-changing-the-asset-grain)
+- [Publishing a complete lookup load after a retry](../topics/fundamentals/pipeline-idempotency.md#practice-publish-a-complete-lookup-load-after-a-retry)
 
 **Planned:** Scalability and performance; architecture trade-offs; system design; explaining technical decisions.
 
