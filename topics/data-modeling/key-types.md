@@ -4,7 +4,7 @@
 
 A **primary key** identifies a row in its table. A **foreign key** links a row to a key in another table. A **natural key** is an identifier with business meaning; a **surrogate key** is an artificial identifier created for the data system.
 
-For example, a customer table might use a generated customer ID as its primary key, and an order stores that ID as a foreign key. A government-issued code could be a natural identifier, subject to applicable privacy rules. Natural keys are meaningful but may change; surrogate keys provide stable internal references but need mapping and duplicate checks.
+For example, a customer table might use a generated customer ID as its primary key, and an order stores that ID as a foreign key. The shop’s existing account number could be a natural key if it reliably identifies the customer. Natural keys are meaningful but may change; surrogate keys provide stable internal references but need mapping and duplicate checks.
 
 ## Detailed explanation
 
@@ -32,6 +32,8 @@ A **row** represents one record, such as a customer; a **table** collects relate
 A primary key is the chosen unique, non-null identifier for rows of its table. It can be **composite**: for an order-line table, `(order_id, line_number)` can identify a row when neither value alone is enough. A foreign key expresses a relationship to a referenced key; if the system enforces it, it can prevent an order from referring to a nonexistent customer. Platform and table type matter: some analytical systems do not enforce every declared constraint.
 
 A natural key and surrogate key answer a different question: where does the identifier come from? A shop's assigned account number may be natural; a generated internal number is surrogate. Before picking a natural key, check whether it can change, be reused, or be missing. Before picking a surrogate, decide how to recognize the same real entity arriving twice. A nullable foreign key may intentionally represent an unknown or optional relationship, depending on database rules and business requirements.
+
+**Key takeaway:** Primary and foreign describe what a key does; natural and surrogate describe where it comes from.
 
 ## Further reading
 

@@ -27,6 +27,8 @@ Suppose a shop sells two notebooks for $10 each and one pen for $5 on the same o
 
 Why separate these pieces? The same product description can help explain many sales, while sales amounts can be grouped by product, date, or customer without inventing a separate total for every possible combination. But the design must choose whether a changed product category affects old reports or only future sales. It also needs consistent definitions for returns and discounts. For checkout itself, an operational model optimized for safely recording individual transactions may be more appropriate; dimensional modeling serves a different question.
 
+**Key takeaway:** Put events in facts and the labels people group and filter by in dimensions.
+
 ## Further reading
 
 - [Microsoft Learn: Dimensional modeling](https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-overview) — an introduction to facts, dimensions, and analytical workloads.

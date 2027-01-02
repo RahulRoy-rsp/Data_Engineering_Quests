@@ -41,6 +41,8 @@ The distinction matters with inheritance: if `ChildConnector` inherits `from_con
 
 Choose based on what the operation actually needs: per-object data suggests an instance method; class-dependent construction suggests a class method; a closely related helper needing neither can be static. Avoid class and static methods solely for style: extra structure can make a small script harder to navigate. See [classes and objects](classes-objects-oop.md).
 
+**Key takeaway:** Choose based on what the method needs: an object, a class, or neither.
+
 ## Further reading
 
 - [Python built-ins: classmethod and staticmethod](https://docs.python.org/3/library/functions.html) — their binding behavior and examples.

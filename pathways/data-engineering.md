@@ -36,6 +36,8 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 - [Timestamp-based retention deletes](../topics/sql/postgres-retention-delete.md)
 - [PostGIS geometry, indexes, and spatial joins](../topics/spatial/postgis-geometry-index-joins.md)
 - [Asset geometry counts and latest versions](../topics/spatial/asset-counts-latest-sql.md)
+- [Reporting dimensions, measures, filter context, and grain](../topics/reporting/dimensions-measures-filter-context.md)
+- [Month-to-date and year-to-date on calendar and fiscal periods](../topics/reporting/mtd-ytd-fiscal-calendar.md)
 
 **Planned:** Transactions; indexes; additional relational concepts.
 
@@ -45,8 +47,10 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 - [Full versus incremental loads](../topics/data-reliability/full-vs-incremental-load.md)
 - [Change data capture versus watermarks](../topics/data-reliability/cdc-vs-watermark.md)
 - [Late data, duplicates, updates, and deletes](../topics/data-reliability/late-duplicates-updates-deletes.md)
+- [CSV versus Parquet and common file parsing issues](../topics/file-formats/csv-vs-parquet.md)
+- [SFTP versus FTP and secure file delivery](../topics/ingestion/sftp-vs-ftp.md)
 
-**Planned:** Files and object storage; file formats; additional ingestion patterns.
+**Planned:** Files and object storage; additional file formats and ingestion patterns.
 
 ## 4. Processing and transformation
 
@@ -105,6 +109,7 @@ Use this suggested order as a guide, not a strict prerequisite chain. Links cove
 - [Source-to-target reconciliation](../topics/data-reliability/source-target-reconciliation.md)
 - [Schema versus data comparison](../topics/data-reliability/schema-vs-data-comparison.md)
 - [Managing secrets](../topics/automation/secrets-management.md)
+- [Least-privilege access and data masking](../topics/security/least-privilege-data-masking.md)
 - [Retention, archives, and S3 storage classes](../topics/aws/retention-archive-storage-classes.md)
 
 **Planned:** Access control; privacy; metadata and lineage; recovery.

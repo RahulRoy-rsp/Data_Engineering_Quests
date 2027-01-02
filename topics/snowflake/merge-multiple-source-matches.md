@@ -2,44 +2,39 @@
 
 ## Interview-ready answer
 
-If multiple source rows propose conflicting updates, or one proposes an update and another a delete for the same target row, the outcome is **nondeterministic**: there is no single unambiguous action. Snowflake normally returns an error because `ERROR_ON_NONDETERMINISTIC_MERGE` defaults to `TRUE`; if disabled, it may choose an unspecified source action.
-
-For example, if two source rows update order 42 to different amounts, decide which update is authoritative before merging. Rank or aggregate records using a documented business rule, not an arbitrary choice. This adds a preparation step but avoids surprising or incorrect results.
+`MERGE` applies changes; it doesn't decide which incoming row should win. If two versions of absence event 101 both match an existing row and qualify for an update, Snowflake errors by default. If event 101 doesn't exist yet, both incoming rows can instead be inserted. I'd use a trustworthy source version to keep one row per event before merging, check that the target keys are unique, and prevent old versions from overwriting newer ones. Ranking adds work, but it makes retries predictable.
 
 ## Detailed explanation
 
-Suppose the target has order 42 at $20. The incoming source contains an update to $25 at 10:00 and an update to $30 at 10:05. Both match the same target order. A merge that tries to apply both updates is ambiguous: should the final amount be $25 or $30?
+A `MERGE` joins incoming rows (the **source**) to the table being changed (the **target**). If two qualifying source rows try to update one target row, or an update competes with a delete, Snowflake has no single action to apply. `ERROR_ON_NONDETERMINISTIC_MERGE` defaults to `TRUE`; turning it off lets Snowflake pick an unspecified matching row in those cases. Multiple qualifying deletes without a competing update can be unambiguous. When there is **no** target match, each source row that qualifies for the insert can be inserted, so success does not prove uniqueness.
 
-A safer sequence is:
+### Practice: pick the latest version per absence event
 
-1. Define the intended key: here, one current row per order ID.
-2. Use a reliable source sequence or update time plus a stable tie-breaker to rank versions. Under a “latest event wins” rule, the 10:05/$30 row is selected.
-3. Check ties and invalid keys, then merge the single selected row. Preserve the operation type if the latest event represents a delete.
-
-Not every multiple match is nondeterministic: Snowflake documents cases such as multiple qualifying deletes without a conflicting update. Also, if duplicate source rows have **no** target match, each qualifying source row can be inserted. `MERGE` therefore does not replace source deduplication or target-key checks. See [ROW_NUMBER](../sql/row-number-deduplication.md).
-
-### Prepare one authoritative change
-
-A **target** is the table being modified, and the **source** is the incoming dataset. The join condition connects them. If two source rows meet the condition for the same target row, both can qualify for the matched action; `MERGE` does not interpret the later timestamp as the winner unless the source is prepared accordingly. A deterministic result means the specified rules identify one outcome rather than leaving the choice unspecified.
-
-For the example, assume `event_id` is unique, non-null, and an accepted tie-breaker for equal timestamps. This Snowflake query selects one incoming row per order:
+Assume one current row per event, non-null keys, and a non-null version that increases and is unique within each event. The rows represent complete changes, not increments to be added together.
 
 ```sql
-SELECT order_id, amount, updated_at, event_id
-FROM staged_orders
-WHERE order_id IS NOT NULL
+WITH incoming(event_id, version_no, days) AS (
+  SELECT * FROM VALUES (101, 1, 2), (101, 2, 3), (102, 1, 1)
+)
+SELECT event_id, version_no, days
+FROM incoming
 QUALIFY ROW_NUMBER() OVER (
-  PARTITION BY order_id
-  ORDER BY updated_at DESC NULLS LAST, event_id DESC
-) = 1;
+  PARTITION BY event_id ORDER BY version_no DESC
+) = 1
+ORDER BY event_id;
 ```
 
-`PARTITION BY` forms a group per order; the ordering places 10:05/$30 before 10:00/$25; `ROW_NUMBER` assigns 1 and 2; and `QUALIFY` filters the window result to row 1. The query excludes missing keys rather than silently merging them; in a real load, capture and investigate those rows. If missing timestamps are not trustworthy, reject them instead of merely sorting them last. If the final ordering is not unique, resolve or quarantine ties rather than assuming the chosen record will be stable.
+`PARTITION BY` groups the rows by event. `ORDER BY` inside the window puts the newest version first in each group. `QUALIFY` keeps the row numbered 1. The output is `(101, 2, 3)` and `(102, 1, 1)`: version 2 replaces version 1 for event 101, while event 102 has only one version.
 
-### Distinguish update, delete, and insert cases
+Join the prepared source to the target **on `event_id` only**. Use `WHEN MATCHED AND s.version_no > t.version_no` to update the matched row only if the change is newer. Keep the version test out of `ON`: otherwise an older version can look unmatched and be inserted. Use `WHEN NOT MATCHED` to insert a new event. Check target uniqueness separately; cleaning the source won't fix existing target duplicates.
 
-Snowflake allows multiple source matches to produce a deterministic delete when no conflicting update also applies. By contrast, multiple qualifying updates are nondeterministic even if their proposed values happen to look identical. If there is no target match, multiple source duplicates may all be inserted, so a successful merge does not establish uniqueness. Also check duplicates already in the target; selecting one source row per key does not repair them. Aggregation can be appropriate when a business rule genuinely combines values, but `MAX` of individual columns can construct a row that never appeared in the source.
+Ranking requires ordering rows within each key and can be costly on a large batch or when one key has many rows. If versions can tie, collapse exact repeats, reject conflicting rows, or use a stable tie-breaker that the business recognizes. An aggregate can also produce one row per key when the business rule actually combines values. Taking `MAX` of several unrelated fields can build a row that never existed.
+
+**Interview follow-up: What if the same file is retried after version 3 has arrived?** Version 2 still matches event 101, but the version check skips the update. A saved [checkpoint](merge-keys-safe-reruns.md) controls what to read next; it does not tell you which version wins.
+
+**Key takeaway:** The key says *which row*, the version says *which wins*, and the checkpoint says *what to read next*.
 
 ## Further reading
 
-- [Snowflake: MERGE reference](https://docs.snowflake.com/en/sql-reference/sql/merge) — see duplicate join behavior and nondeterministic results.
+- [Snowflake: MERGE reference](https://docs.snowflake.com/en/sql-reference/sql/merge) — documents multiple matches and why unmatched duplicates may all be inserted.
+- [Using ROW_NUMBER to identify duplicates](../sql/row-number-deduplication.md) — explains how to choose a ranking rule.

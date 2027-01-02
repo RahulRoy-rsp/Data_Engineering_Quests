@@ -52,6 +52,8 @@ WHERE customer_total > 100;
 
 Both A orders remain. The window sees only completed orders because `WHERE` has already filtered its input. Adding `ORDER BY` inside `OVER` can change the window frame and produce a running total rather than the whole-customer total; specify a frame explicitly when that distinction matters. Final presentation order still requires an outer `ORDER BY`.
 
+**Key takeaway:** `WHERE` filters rows, `HAVING` filters groups, and a window adds context without collapsing rows.
+
 ## Further reading
 
 - [PostgreSQL tutorial: window functions](https://www.postgresql.org/docs/current/tutorial-window.html) — examples of windows versus grouped results.

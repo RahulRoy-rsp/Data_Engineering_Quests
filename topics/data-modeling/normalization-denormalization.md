@@ -25,6 +25,8 @@ If Sam's name is corrected in the customer table, both joined orders show the co
 
 Some repetition is intentional: a sales record may need to preserve the region as it was on the sale date, not the customer's current region. That is a business history decision rather than a simple “always normalize” rule. Design and measure against the workload: a system with heavy updates has different priorities from a reporting dataset read many times. Normalize to control unwanted redundancy; denormalize selectively when the read and maintenance trade-offs are understood.
 
+**Key takeaway:** Normalize to maintain a shared value in one place; denormalize when easier reads justify managing copies.
+
 ## Further reading
 
 - [Microsoft Learn: Normalization and denormalization in star schemas](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema) — examples and modeling considerations.

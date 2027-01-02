@@ -35,6 +35,8 @@ Validate that source keys are present and that source and target each have the e
 
 Test inserts, updates, repeated delivery, stale events and target duplicates using disposable data. A successful statement shows that SQL ran, not that the matching rule was correct; reconcile counts and inspect representative rows afterwards. A repeated batch can leave the same values yet still cause unwanted downstream effects if the wider pipeline treats every update as a new change.
 
+**Key takeaway:** `ON` identifies the row; `WHEN` clauses decide what to do with it.
+
 ## Further reading
 
 - [Snowflake: MERGE reference](https://docs.snowflake.com/en/sql-reference/sql/merge) — syntax, examples, and duplicate-match behavior.

@@ -30,11 +30,13 @@ Suppose four stores should each send a file for Monday. A trusted manifest, a li
 ### Investigate without making the situation worse
 
 1. Confirm the report's time zone, business date, expected manifest, and latest successful publication. Determine whether users are seeing a stale version or a partial one; communicate impact to the owner.
-2. Trace the run ID through file-arrival, validation, transformation, and target-write logs. Check D's source delivery and whether its file was late, misnamed, or never produced. Inspect rejection reasons without exposing sensitive records in alerts.
+2. Trace the run ID through file-arrival, validation, transformation, and target-write logs. Check whether the extract produced D’s file, whether delivery placed it at the expected path, and whether the connector picked it up. A missing extract, misnamed file, and connector rejection need different fixes. Inspect rejection reasons without exposing sensitive records in alerts.
 3. Compare like with like: expected versus received files, source rows versus accepted plus rejected rows, and accepted rows versus target rows, accounting for intentional filters, duplicates, and joins. Check business totals and key-level differences where appropriate; equal counts can still hide errors.
 4. Correct or obtain the missing input, then rerun only the affected scope using a documented [idempotent strategy](pipeline-idempotency.md). Verify both completeness and business totals before republishing or refreshing dependent reports. Record the cause and prevention action.
 
 A **service-level objective** is an agreed target, for example, “all expected files available and validated by 08:00.” Alert on a missed objective or meaningful quality threshold with an owner, context, and a link to the runbook. A runbook is a documented response procedure. Tune thresholds to normal variation, and distinguish an empty-but-valid source from a missing delivery; avoid logging personal data or secrets.
+
+**Key takeaway:** A green run says the job finished, not that the expected data arrived. Check extraction, delivery, ingestion, and publication separately before replaying.
 
 ## Further reading
 

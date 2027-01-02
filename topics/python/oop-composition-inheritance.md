@@ -43,6 +43,8 @@ Each connector contains a policy, illustrating composition. Both policies respon
 
 With composition, the policy can change without adding subclasses for every connector-and-policy combination, but callers must create and supply the collaborating objects. Inheritance can reduce duplication for a genuine, stable subtype relationship; deep hierarchies and a child that violates its parent's expectations make changes and debugging harder. Neither approach is automatically best. See [classes and objects](classes-objects-oop.md) and [safe retry considerations](../automation/logging-errors-retries.md).
 
+**Key takeaway:** Use inheritance for a real subtype and composition for a behavior you want to swap independently.
+
 ## Further reading
 
 - [Python tutorial: Classes and inheritance](https://docs.python.org/3/tutorial/classes.html) — Python objects, methods, and inheritance.

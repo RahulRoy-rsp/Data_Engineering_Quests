@@ -54,6 +54,8 @@ Exact repeated delivery of the same event is different from two valid changes to
 
 `ROW_NUMBER` chooses a whole row, unlike aggregating each column independently with `MAX`, which can combine values from different events into a record that never existed. Ranking requires enough sorting and a trustworthy ordering rule; neither the function nor a unique row number proves that the selected row is correct.
 
+**Key takeaway:** Partition by what makes rows versions of the same thing; order by what makes one version the winner.
+
 ## Further reading
 
 - [Snowflake: ROW_NUMBER](https://docs.snowflake.com/en/sql-reference/functions/row_number) — syntax, partitioning, and ordering.

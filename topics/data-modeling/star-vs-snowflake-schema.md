@@ -27,6 +27,8 @@ In a snowflake, product rows instead contain `(P1, Notebook, C1)` and `(P2, Pen,
 
 A star trades some repetition for a simpler path through the data. A snowflake trades an extra relationship and join for a more separated hierarchy. Neither guarantees a particular runtime: compare actual workloads, platform optimizations, and maintenance needs.
 
+**Key takeaway:** A star puts descriptive levels in wider dimensions; snowflaking splits those levels into related tables.
+
 ## Further reading
 
 - [Microsoft Learn: Star schema and snowflake dimensions](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema) — visual examples and design trade-offs.

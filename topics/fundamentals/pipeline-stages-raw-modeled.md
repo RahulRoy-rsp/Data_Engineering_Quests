@@ -36,6 +36,8 @@ Imagine the raw file has `(order 101, product P1, quantity 2, unit price $10)` a
 
 A source-like layer helps trace a result to its input and replay corrected logic; a modeled layer gives consumers shared definitions and simpler queries. This costs storage, compute, and maintenance, and copies can multiply privacy exposure. Restrict access separately, encrypt where appropriate, enforce retention and deletion across copies, and document which layer is authoritative for each use. Raw data is not necessarily pristine, complete, or allowed to be retained indefinitely. See [pipeline idempotency](pipeline-idempotency.md) for safe reprocessing.
 
+**Key takeaway:** Keep raw data for an approved replay window; publish modeled data so people can use it consistently.
+
 ## Further reading
 
 - [Microsoft Learn: What is a data lake?](https://learn.microsoft.com/en-us/azure/architecture/data-guide/scenarios/data-lake) — explains raw, cleansed, and curated layers.

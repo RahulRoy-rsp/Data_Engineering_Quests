@@ -23,6 +23,8 @@ An **idempotent** operation has the same intended result when repeated. Suppose 
 
 An upsert alone does not necessarily undo rows that are no longer in the recomputed result, protect external side effects, or prevent a stale version from winning. For external calls, use a supported idempotency key or reconcile uncertain outcomes. Retain enough input and version metadata to replay, while observing privacy and deletion requirements. Backfills can change already-published totals, so tell consumers, monitor resource usage, and compare results after publication. See [late data and deletes](late-duplicates-updates-deletes.md) and [reconciliation](source-target-reconciliation.md).
 
+**Key takeaway:** Reprocess a known slice, validate it before publishing, and keep live runs from overwriting it.
+
 ## Further reading
 
 - [Microsoft Learn: Idempotent processing](https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer) — retry-safe design principles.

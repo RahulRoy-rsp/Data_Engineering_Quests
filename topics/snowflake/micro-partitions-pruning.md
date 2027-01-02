@@ -39,6 +39,8 @@ In the illustration, January and February ranges cannot overlap this interval, w
 
 **Clustering** places related values closer together across micro-partitions, reducing overlapping ranges for chosen columns; Snowflake manages the underlying storage. A clustering key can help repeated selective filters on a sufficiently large table, but automatic reclustering consumes credits and can increase storage costs as data changes. It is not a general-purpose index and is not always worth maintaining. First inspect representative query profiles, including partitions scanned versus total and elapsed time, then compare the benefit with maintenance cost. A lower scan count is useful evidence, not a guarantee of a faster or cheaper overall workload.
 
+**Key takeaway:** Pruning skips data that cannot match. Check what Snowflake actually scanned before paying to change the layout.
+
 ## Further reading
 
 - [Snowflake: Micro-partitions and clustering](https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions) — storage metadata, pruning, and clustering.

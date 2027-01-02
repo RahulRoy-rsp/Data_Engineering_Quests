@@ -36,6 +36,8 @@ With ETL, an external service reads the source, checks the fields, computes `qua
 
 Choose ETL when sensitive fields must be removed **before crossing a particular boundary**, specialized processing is needed, or destination capacity is constrained. Choose ELT when the destination can efficiently process the permitted data and the team benefits from using its SQL and retaining source-like inputs. Compare transfer, storage, compute, licensing, and operations rather than assuming one is always cheaper. ETL may still temporarily store sensitive data in its processing environment, which must also be authorized and secured; ELT is not permission to load prohibited data. Both approaches need validation, access controls, monitoring, and safe reruns, and a hybrid is common.
 
+**Key takeaway:** Ask where the transformation runs and whether the raw input is allowed to land there.
+
 ## Further reading
 
 - [Microsoft Learn: Extract, transform, load](https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl) — ETL, ELT, orchestration, and selection considerations.

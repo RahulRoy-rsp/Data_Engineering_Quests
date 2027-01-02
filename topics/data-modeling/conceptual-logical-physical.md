@@ -39,6 +39,8 @@ The repeated 17 relates both order rows to the same customer; it does not mean t
 
 Before implementing, ask: Can an order belong to multiple customers? Can a customer exist without an order? The answers determine the relationship and must come from business rules, not assumptions. Models are useful communication tools, but their diagrams become misleading if the implementation changes and the model is not updated.
 
+**Key takeaway:** Conceptual is what the business talks about, logical is how it fits together, and physical is how the database stores it.
+
 ## Further reading
 
 - [Microsoft Learn: Understand data store models](https://learn.microsoft.com/en-us/azure/architecture/data-guide/technology-choices/understand-data-store-models) — how different data models fit different access patterns.

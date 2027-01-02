@@ -34,6 +34,8 @@ This example assumes names are strings; passing `None` would fail because it has
 
 This structure becomes useful if a connector also has related validation, status, and lifecycle behavior, such as opening and closing a connection. It may be excessive for a one-line validation used once; a function taking a name may be clearer. Classes introduce object construction and state to follow, while functions can keep data flow explicit. OOP is a tool for organizing code, not a requirement to wrap every operation in a class. See [functions versus classes](functions-vs-classes.md) and [method types](instance-class-static-methods.md).
 
+**Key takeaway:** A class defines shared behavior; each object can hold its own state.
+
 ## Further reading
 
 - [Python tutorial: Classes](https://docs.python.org/3/tutorial/classes.html) — instances, methods, attributes, and inheritance.

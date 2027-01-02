@@ -36,6 +36,8 @@ A stream processor also keeps **state**, such as the current count, and may save
 
 Start with the business's acceptable delay and correctness requirements. A daily financial report may favor batch's simpler bounded inputs and lower operational overhead; an operational alert may justify streaming's continuously running infrastructure and more complex recovery. Small scheduled batches can meet a minutes-level requirement without a streaming platform. Both can coexist: streaming supplies preliminary alerts and a later batch reconciles final totals.
 
+**Key takeaway:** Choose the simplest pipeline that delivers data before the business needs it.
+
 ## Further reading
 
 - [Microsoft Learn: ETL and streaming data](https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl) — compares scheduled data pipelines with streaming use cases.

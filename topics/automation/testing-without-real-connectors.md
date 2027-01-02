@@ -60,6 +60,8 @@ For Python, inject or patch the subprocess runner at the name used by the code u
 
 Fakes make tests fast and deterministic but can drift from the service; mocks can become brittle if tests assert irrelevant implementation details rather than observable behavior. Neither replaces real API validation. See [logging and retries](logging-errors-retries.md) and [secrets management](secrets-management.md).
 
+**Key takeaway:** Replace the boundary that makes network calls, not the logic you want to test.
+
 ## Further reading
 
 - [Python: unittest.mock](https://docs.python.org/3/library/unittest.mock.html) — mocks, call assertions, and simulated errors.
