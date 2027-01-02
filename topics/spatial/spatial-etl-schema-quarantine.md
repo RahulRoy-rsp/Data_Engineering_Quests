@@ -17,6 +17,10 @@ Suppose source A has 100 point sensors with longitude/latitude, and source B has
 
 Test missing and changed columns, malformed text, null and empty geometries, self-intersections, mixed SRIDs, axis swaps, near-boundary and shared-edge matches, duplicates, late updates and deletions. Unit-test mapping and policy separately; use a real PostGIS or compatible spatial engine in integration tests for parsing, CRS transforms, predicates, and target constraints. Compare output keys and selected geometries against independently specified expected results; secure test data and logs.
 
+**Interview follow-up: How do filters and deduplication change the reconciliation?** Suppose one accepted row is outside the requested date range and two of the remaining rows are versions of the same asset. The 147 accepted input rows become 145 current assets: `147 = 1 filtered + 1 superseded + 145 retained`. Track those categories separately from quarantined rows. After a region join, compare those 145 asset keys with the distinct matched and unmatched keys, not the number of joined rows.
+
+**Key takeaway:** Account for every input row first. Then reconcile at the output grain, which may be one asset or one asset–region match.
+
 ## Further reading
 
 - [PostGIS geometry and validity](https://postgis.net/docs/using_postgis_dbmanagement.html) — geometry types, reference systems, and validity.

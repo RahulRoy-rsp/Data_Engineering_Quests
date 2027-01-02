@@ -45,6 +45,8 @@ WHERE rn = 1;
 
 If A has events `(10:00, 10)` and `(10:00, 11)`, event 11 wins under this explicitly agreed tie-break. A null timestamp ranks after a known one, but this query still selects a null-timestamp row if all versions lack a timestamp; reject those instead if the policy requires a known update time. The final `event_id` must be unique and have a meaningful deterministic ordering. Capture excluded null keys, handle deletes and late events, and retain historical rows when audit history is required. See [ranking duplicates](../sql/row-number-deduplication.md) and [spatial join edge cases](postgis-geometry-index-joins.md).
 
+**Key takeaway:** Count rows to describe the input; rank versions by the agreed asset key and ordering rule to describe current assets.
+
 ## Further reading
 
 - [PostGIS ST_GeometryType](https://postgis.net/docs/ST_GeometryType.html) — geometry type names.

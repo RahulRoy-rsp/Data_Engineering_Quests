@@ -44,6 +44,8 @@ Also test schema, all-null inputs, and case/whitespace. Stop a test-owned Spark 
 
 Built-in Spark/Sedona expressions are visible to the optimizer and avoid per-row Python serialization in many cases. A Python UDF may be warranted for unsupported specialized logic, but benchmark it, define null and error behavior, package dependencies on every executor, and test the resulting plan and versions. For spatial geometry access prefer the installed Sedona SQL functions and inspect its documentation; do not substitute a generic string operation for spatial validation.
 
+**Key takeaway:** Test the branching rule on a tiny DataFrame, then test separately that the spatial library produces the inputs that rule expects.
+
 ## Further reading
 
 - [PySpark `when`](https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.functions.when.html) — conditional expressions and unmatched null behavior.

@@ -18,6 +18,8 @@ Imagine a map of public assets: one sensor is a point; a road section is a line;
 
 For example, `POINT(2 3)` and a GeoJSON point with coordinates `[2,3]` both have two numeric values, but without a known coordinate reference system the WKT values cannot be interpreted as longitude and latitude. Some extended WKT/WKB variants carry an SRID; do not assume all producers or consumers support those extensions. Preserve CRS and precision explicitly, test round trips, and distinguish absent, empty, and invalid shapes. Rounding may make a small polygon collapse or change a boundary; a format conversion is not necessarily lossless.
 
+**Key takeaway:** Choose the geometry type for what the asset represents and the exchange format for what the receiver can preserve. A format the receiver can read may still lose curves, precision, or reference information.
+
 ## Further reading
 
 - [PostGIS geometry types and coordinate systems](https://postgis.net/docs/using_postgis_dbmanagement.html) — geometry families, curves, SRIDs, and validity.

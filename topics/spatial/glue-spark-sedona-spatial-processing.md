@@ -25,9 +25,15 @@ This assumes the required Sedona JVM libraries are already supplied to Spark. A 
 
 Inspect the spatial join's physical plan for Sedona spatial operators rather than assuming every SQL predicate is optimized. Measure input rows, geometry complexity, serialized bytes, partition sizes and task-duration distribution, shuffle read/write, spill, executor memory, and result multiplicity. A dense city or a very large polygon can cause spatial skew and replication across partitions. A small region side may be eligible for a broadcast spatial index, trading network shuffles for memory use; verify the plan and actual side size rather than broadcasting blindly. Increasing partitions can reduce work per task or add scheduling and replication overhead. Test one change at a time on representative data, including long-running tail tasks and boundary correctness.
 
-For a small or indexed dataset already in PostgreSQL, PostGIS can filter close to the data and avoid exporting it. Sedona may help when large files are already distributed or processing needs Spark-scale joins, but moving data into Spark, serializing geometries, and writing results has a cost. Compare total runtime, resource and transfer cost, CRS transformation availability, precision, null/empty and boundary semantics, spatial join multiplicity, and reproducible results on the same snapshot. Engine versions and algorithms can differ; reconcile outputs against trusted edge cases.
+### Practice: decide where the spatial join should run
+
+Suppose PostgreSQL has three assets. A park's bounding box overlaps two of them: one is inside the park, and the other is in a pond represented by a hole. The third is outside the box. If the park boundary is also in PostgreSQL, PostGIS can use the index to find the two candidates and the exact predicate to return only the one inside. Only that row needs to cross the network. If the park boundaries are already in the curated Spark dataset and not in the database, joining with Sedona avoids loading the boundaries into PostgreSQL just to run the join.
+
+Compare both options end to end on the same input snapshot. Record rows and bytes transferred, database load, and Spark shuffle bytes and slowest tasks. Compare matched key pairs, not just counts. Include an asset on the park edge, one in the pond, null and empty shapes, and any curves or collections the source permits. Verify support for those types in the actual engine, predicate, and exchange format before treating the results as equivalent.
 
 Make Glue retries safe by staging outputs, using deterministic keys and version-aware or scoped replacement, and recording checkpoints only with an explicit recovery protocol. Log a non-sensitive run ID, input window, output counts, rejects, failures, and job status; monitor driver and executor logs and alert on failure and unexpected skew. See [spatial ETL](spatial-etl-schema-quarantine.md).
+
+**Key takeaway:** Run the join where the data and the required spatial semantics fit best. Measure the whole job, including transfer and shuffle, and compare the actual matched pairs.
 
 ## Further reading
 
