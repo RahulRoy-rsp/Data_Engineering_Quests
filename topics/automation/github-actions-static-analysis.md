@@ -23,10 +23,22 @@ Prevent conflicting deploys with GitHub Actions environment-specific concurrency
 
 For example, a static rule might flag a possible null dereference even if the existing unit tests pass. Investigate the actual control flow; a finding is not automatically a real defect, and no finding does not prove correctness. Quality gates can enforce agreed thresholds but can also block releases on false positives or miss data-dependent runtime failures. Configure rules, review findings, and combine them with human review and real service integration tests.
 
+### Practice: route by Git and migrate by target history
+
+Release A adds migration 2 to `analytics`, but deployment fails before it runs. Release B adds migration 3. The diff from A to B lists only migration 3. Use that diff to select `analytics`, then point Flyway at the **full configured migration set** from release B. It can see that both 2 and 3 are pending and apply them in order. A scheduled or manual reconciliation of approved targets can catch a missed database that no later diff selects. See [Flyway history and schema drift](flyway-migration-history.md).
+
+- Choose the diff base and head for the workflow trigger and ensure both commits are available in the checkout. Review deletions and renames of applied files; they do not undo database changes. Map changed paths to approved environment and database pairs. No affected targets can be a valid no-op; an unknown or unauthorized target is an error.
+- In Bash, use arrays and quoted expansions rather than `eval`. Check Flyway's actual exit status and propagate failure instead of printing success unconditionally. See [shell arguments and exit status](bash-arguments-exit-status.md).
+- Coordinate writes to each environment/database pair. Independent targets can run in parallel; dependent ones need explicit ordering. Check GitHub's pending-run and cancellation rules: a run may be replaced or canceled without stopping or rolling back the database work. Reconcile actual target state before retrying and record the target, release revision, migration state, and failure category without secrets.
+
+Successful writes in one database do not roll back when another database fails. Even within one target, verify transaction support for each statement. For example, Redshift `CREATE DATABASE` cannot run inside a transaction block, and external-table definitions can have special transaction rules. Provision the database before Flyway connects to it and creates its local history.
+
 **Key takeaway:** Build once and promote the same artifact after each environment's checks pass. Static analysis flags suspicious code; integration tests verify that the deployed pieces work together.
 
 ## Further reading
 
 - [GitHub Actions OpenID Connect](https://docs.github.com/en/actions/concepts/security/openid-connect) — exchanging job identity for short-lived cloud access.
 - [GitHub Actions concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency) — concurrency groups and pending-run behavior.
+- [Flyway Redshift support](https://documentation.red-gate.com/flyway/reference/database-driver-reference/redshift) — Redshift-specific migration behavior and transaction limitations.
+- [Redshift `CREATE DATABASE`](https://docs.aws.amazon.com/redshift/latest/dg/r_CREATE_DATABASE.html) — database creation and its transaction restriction.
 - [SonarQube rules overview](https://docs.sonarsource.com/sonarqube-server/user-guide/rules/overview) — rule types, findings, and limitations.

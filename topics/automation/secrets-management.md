@@ -31,11 +31,23 @@ Environment variables can deliver a secret to a process, but they are not automa
 
 **Interview follow-up: Why isn't scanning Lambda logs enough?** A credential can leak before the function ever runs. In a synthetic comparison service, let a setup identity copy one approved secret from Vault to Secrets Manager, a deployment identity push the image and configure the secret reference, and the function identity read only that secret. Give the database account separate read-only grants on the tables it compares. Check CI output, build artifacts, command arguments, and Terraform plans and state as well as runtime logs. Pass Terraform the secret reference rather than the value where possible: [`sensitive` redacts normal display but does not prevent persistence](terraform-alembic-migrations.md).
 
-**Key takeaway:** Keep the credential out of code and artifacts; let each identity access only what it needs.
+### Practice: deploy with a Vault credential and verify access
+
+1. **Authenticate the runner to Vault.** A GitHub Actions job can use OpenID Connect (OIDC) to prove its identity without a stored Vault password. Restrict Vault trust to the intended job context and its policy to the required secret path. A short-lived Vault token does not shorten the lifetime of a stored database password. A database credential issued dynamically has its own lease and expiry.
+2. **Authorize the database identity.** The migration identity may change `sales.orders` in one approved target without managing unrelated databases. Include only the access it needs to its migration history. For a permission change, the executor must have authority to grant access; the grantee receives only the rights needed, such as schema `USAGE` and table `SELECT` for a local Redshift table.
+3. **Validate the target separately.** Resolve the database alias through an approved environment-to-target mapping and stop if it is missing or invalid. Flyway placeholders replace text; they do not bind SQL parameters. Use reviewed values and explicit identifier handling. Keep credentials out of migration SQL, traces, and artifacts.
+4. **Check as the consumer.** After deployment, run a representative read with the intended reader identity. A migration can succeed while a report still cannot resolve its schema or read its table. See the [PostgreSQL privilege exercise](../security/least-privilege-data-masking.md#practice-check-schema-usage-and-table-read-access-separately).
+
+A central store avoids hard-coded environment differences but adds a runtime dependency. Fail closed if authentication, retrieval, or target validation fails; log the approved target and outcome, not secret values.
+
+**Key takeaway:** Vault supplies the credential; the database decides what the identity can do. Test the reader's access separately from the deployer's.
 
 ## Further reading
 
 - [OWASP: Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) — access, rotation, auditing, and incident response practices.
+- [GitHub Actions OIDC with Vault](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-hashicorp-vault) — trusting a workflow identity rather than storing a Vault password.
+- [Flyway migration placeholders](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/migration-placeholders) — how Flyway substitutes configured values in migration scripts.
+- [Redshift `GRANT`](https://docs.aws.amazon.com/redshift/latest/dg/r_GRANT.html) — schema and table privileges and who can grant them.
 - [What is HashiCorp Vault?](https://developer.hashicorp.com/vault/docs/what-is-vault) — authentication, policies, and secret engines.
 - [AWS Secrets Manager overview](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html) — retrieval, rotation, encryption, and auditing.
 - [Lambda image permissions](https://docs.aws.amazon.com/lambda/latest/dg/images-create.html) — ECR image access for Lambda.

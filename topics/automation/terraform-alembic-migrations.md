@@ -23,10 +23,17 @@ A **schema** defines a database's tables and columns. Alembic uses revision file
 
 Separate infrastructure plans from data migrations, limit deployment privileges, and record the applied revision. Concurrent deploys must coordinate both Terraform state access and migrations. See [safe deployment practices](github-actions-static-analysis.md).
 
-**Key takeaway:** Terraform tracks the infrastructure that exists; Alembic tracks the database schema changes that ran. Neither history can restore deleted data by itself.
+### Practice: deploy a lower concurrency limit and test it
+
+Suppose a workflow currently allows eight table jobs per run and you want to lower the limit to four. Review the configuration change and use `terraform plan` to check that the intended workflow is updated without replacing unrelated infrastructure. Apply the reviewed change through the deployment process, then run a **smoke test**, a small real run that checks whether the basic workflow works. With two synthetic tables, verify that both workers start, that expected rows commit, and that the run reports the correct status. Two tables cannot prove a four-job cap: test with more than four jobs and, for a shared cap, overlapping runs. Reverting the Terraform change does not undo any data already committed.
+
+Keep deployment permissions separate from worker permissions. Before dispatch, validate the requested mode and map table identifiers to an approved list the caller is authorized to use. Define omission and `[]` separately: for example, omission selects the configured defaults, while an empty list runs nothing. When building database statements, bind values such as cutoffs as parameters. Schema and table names are identifiers, not values: resolve them from approved metadata and use the driver's identifier quoting. Quoting does not grant authorization.
+
+**Key takeaway:** Review what Terraform will change, then test what the deployed pipeline actually does. Infrastructure rollback and data recovery are separate.
 
 ## Further reading
 
+- [Terraform plan](https://developer.hashicorp.com/terraform/cli/commands/plan) — previewing proposed changes and handling saved plans.
 - [Terraform state](https://developer.hashicorp.com/terraform/language/state) — resource mapping and secure collaborative state.
 - [Terraform sensitive data](https://developer.hashicorp.com/terraform/language/manage-sensitive-data) — redaction, state, ephemeral values, and write-only arguments.
 - [Alembic tutorial](https://alembic.sqlalchemy.org/en/latest/tutorial.html) — revision chains, upgrade, and downgrade.
